@@ -14,7 +14,7 @@ import static javax.swing.SwingUtilities.invokeLater;
 /** Contrôleur MVC. Les appels distants et les écritures ne bloquent jamais le thread Swing. */
 public final class Client implements Vue.Commandes {
     private final Configuration config;
-    private final JFrame fenetre = new JFrame("Parc  •  Gestion intelligente des parkings");
+    private final JFrame fenetre = new JFrame("ParkSmart  •  Supervision des parkings");
     private final ExecutorService reseau = Executors.newSingleThreadExecutor();
     private final Timer minuterie;
     private ServiceParking service;

@@ -1,8 +1,10 @@
-# Parc · Gestion intelligente de parkings
+# ParkSmart · Gestion intelligente de parkings
 
 Projet de multi-threading et programmation réseaux en Java. L’option Desktop du sujet est réalisée avec Swing, MVC et Java RMI. Chaque parking a son propre agent. Trois sites sont fournis, avec 76 places simulées au total.
 
-![Plan des places dans le client Swing, avec les données de test](docs/sources/vue0.png)
+![Tableau de bord ParkSmart avec les données de test](docs/sources/tableau.png)
+
+[Liste des parkings](docs/sources/parkings.png) · [Plan des places](docs/sources/detail.png) · [Réservation d’une place](docs/sources/vue0.png)
 
 ## Démarrer sur un seul ordinateur
 
@@ -28,14 +30,18 @@ Ces comptes fictifs figurent dans `config/comptes.properties`. Utiliser uniqueme
 
 ## Utiliser l’interface
 
-1. Se connecter avec `sara`. Choisir **Parkings**, rechercher « Casa » ou « P01 » et sélectionner le filtre **Disponibles**.
-2. Cliquer sur une place verte puis sur **Réserver**. Une place jaune est réservée, une place grise est occupée. Le bleu indique la sélection courante. Le libellé en bas du plan en précise l’état.
+1. Se connecter avec `sara`. Dans **Tableau de bord**, cliquer sur une carte ou sur **Inspecter** pour ouvrir le plan. Pour rechercher un site, ouvrir **Parkings**, saisir « Casa » ou « P-01 », choisir **Places libres** puis **Voir détail**. **Retour** conserve la recherche et le filtre.
+2. Cliquer sur une place verte puis sur **Réserver** en bas du plan. Le vert indique une place libre, le rouge une place occupée et le bleu une place réservée. Un contour bleu épais marque la sélection. Chaque case précise aussi son état par un texte et une icône.
 3. Ouvrir **Réservations** et sélectionner la ligne. **Annuler** rend immédiatement la place libre. Pour suivre un stationnement, choisir **Confirmer l’entrée**, puis **Libérer**. L’administrateur peut aussi libérer un emplacement occupé par la simulation.
 4. Consulter **Historique** et utiliser **Tout exporter en CSV**. L’écran affiche les 200 derniers événements visibles par le compte. L’export inclut l’ensemble de son historique. Choisir UTF-8 et le point-virgule dans le tableur.
-5. Se reconnecter en tant qu’administrateur. Cliquer sur **Seuil**, définir une valeur entre 1 et 100 et valider. Le bandeau signale les sites dont l’occupation atteint le seuil, les parkings complets, les sites inactifs et les anomalies récentes.
+5. Se reconnecter en tant qu’administrateur. Dans **Administration**, choisir un seuil entre 1 et 100 % puis cliquer sur **Appliquer**. Le tableau de bord signale les sites en alerte, les parkings complets, les agents inactifs et les anomalies récentes.
 6. Tester un deuxième utilisateur dans une autre fenêtre avec `./parking.sh client` pendant que la démo fonctionne.
 
-Les compteurs globaux concernent les seuls sites en ligne, indépendamment du filtre. La disponibilité exclut les occupations et les réservations. Le taux d’occupation mesure uniquement les véhicules présents. Une réservation peut être annulée même pendant l’indisponibilité de l’agent.
+La page **Statistiques** additionne les capacités des sites en ligne, indépendamment du filtre. La disponibilité exclut les occupations et les réservations. Le taux d’occupation mesure uniquement les véhicules présents. Une réservation peut être annulée même pendant l’indisponibilité de l’agent.
+
+Les codes affichés `P-01` et `A-04` désignent le site `P01` et la place 4 du serveur. Les lieux configurés peuvent inclure une adresse sous la forme `Nom du site — adresse`. Si le lieu ne contient que le nom, la carte indique l’heure du dernier relevé.
+
+Pour personnaliser l’apparence du client, les couleurs, les polices et les composants communs se trouvent dans [Style.java](src/parking/client/Style.java). Les trois écrans principaux sont [TableauDeBord.java](src/parking/client/TableauDeBord.java), [ListeParkings.java](src/parking/client/ListeParkings.java) et [PlanParking.java](src/parking/client/PlanParking.java).
 
 ## Lancer chaque composant séparément
 
@@ -96,8 +102,21 @@ La compilation et les tests hors ligne ont réussi sous OpenJDK 21 avec une cibl
 ## Livrables
 
 - [Rapport technique de 18 pages avec UML](docs/Rapport_technique.pdf)
+- [Rapport LaTeX modifiable](docs/Rapport_LaTeX.tex) · [Archive pour Overleaf avec les trois captures](docs/Rapport_LaTeX.zip) · [PDF compilé](docs/Rapport_LaTeX.pdf)
 - [Scénarios de test](docs/Scenarios.md)
 - [Présentation de 10 diapositives](docs/Presentation.pdf) et [déroulé sur 12 minutes](docs/Soutenance.md)
 - Sources Java sous `src/parking`, tests sous `tests/parking` et paramètres sous `config`.
 
-Les sources des PDF sont dans `docs/sources`. Pour refaire les captures, exécuter `./parking.sh test docs/sources`. La régénération facultative des PDF par `python3 docs/sources/generer.py` utilise Pycairo et les polices Lato et DejaVu Sans Mono. Elle est indépendante de l’exécution Java.
+## Modifier le rapport LaTeX
+
+Importer `docs/Rapport_LaTeX.zip` dans Overleaf ou ouvrir `docs/Rapport_LaTeX.tex` en local. Les champs `\Equipe`, `\Encadrant` et `\Etablissement` au début du fichier personnalisent la couverture. Le texte, les tableaux et les schémas sont directement modifiables dans le fichier LaTeX. Conserver les trois captures dans le sous-dossier `sources/`.
+
+Depuis la racine du projet, compiler deux fois avec pdfLaTeX pour résoudre les renvois et la pagination.
+
+```sh
+cd docs
+pdflatex -halt-on-error Rapport_LaTeX.tex
+pdflatex -halt-on-error Rapport_LaTeX.tex
+```
+
+Depuis la racine du projet, `./parking.sh test docs/sources` renouvelle les captures. Le script `python3 docs/sources/generer.py` régénère uniquement le rapport original et la présentation avec Pycairo et les polices Lato et DejaVu Sans Mono.

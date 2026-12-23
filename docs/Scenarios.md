@@ -17,7 +17,7 @@ Lancer `./parking.sh test`. Un message `OK` accompagne chaque contrôle validé.
 | A7. Alertes | Sur quatre places, régler le seuil à 25 % et confirmer une entrée. Sur un site d’une place, simuler une entrée, une sortie et une anomalie. | Seuil atteint, saturation, réouverture et anomalie enregistrés. |
 | A8. Inactivité | Avancer l’horloge du serveur jusqu’au délai configuré, demander une place puis transmettre un nouveau relevé. | Refus hors ligne, retour en ligne après réception. |
 | A9. Reprise | Reconstruire le service depuis le journal temporaire et exporter le CSV. | Places, références et seuil restaurés. Une ligne par événement et un en-tête. |
-| A10. Vue | Construire le panneau Swing hors écran avec trois sites et dessiner les trois onglets. | Les filtres de lieu, d’identifiant et d’état donnent les résultats attendus. |
+| A10. Vue | Afficher les écrans Swing hors écran, inspecter une alerte, changer de site, tester les filtres et simuler une panne. | **Retour** conserve les filtres. Un relevé conserve la sélection. Le plan d’un site inactif est masqué. L’historique de 200 lignes défile. |
 | A11. Boutons Swing | Cliquer sur la place 3, réserver, annuler, réserver de nouveau, confirmer puis libérer. | Le vrai service applique chaque action et le plan suit la suite L, R, L, R, C, L. |
 
 Ces contrôles utilisent le service local et les codecs de trames. Ils ne nécessitent aucune connexion réseau.
@@ -38,12 +38,12 @@ Le programme doit se terminer sans exception après le message « Agent revenu e
 
 | Étape | Action | Observation attendue |
 | --- | --- | --- |
-| C1 | Démarrer `./parking.sh demo pause`, se connecter avec `admin` et ouvrir le plan de P03. | Trois sites actifs, 76 places en service. Les numéros de trames UDP progressent dans le terminal. |
-| C2 | Attendre la pause et surveiller le bandeau. | Vers 27 s, P03 disparaît des totaux et il reste 44 places en service. Vers 38 à 41 s, les 76 places sont de nouveau suivies. |
-| C3 | Dans un autre terminal, lancer `./parking.sh client`. Se connecter avec `sara`, chercher « Casa » et filtrer les sites disponibles. | Les sites correspondants restent visibles. La sélection d’un site affiche son plan. |
+| C1 | Démarrer `./parking.sh demo pause`, se connecter avec `admin` et ouvrir **Statistiques**. | Trois sites actifs, 76 places en service. Les numéros de trames UDP progressent dans le terminal. |
+| C2 | Attendre la pause et surveiller les totaux. | Vers 27 s, P-03 devient inactif et il reste 44 places en service. Vers 38 à 41 s, les 76 places sont de nouveau suivies. |
+| C3 | Dans un autre terminal, lancer `./parking.sh client`. Se connecter avec `sara`, ouvrir **Parkings**, chercher « Casa » et choisir **Places libres**. Ouvrir **Voir détail** pour le même site dans les deux fenêtres. | Les sites correspondants restent visibles. Les deux plans affichent les mêmes places. |
 | C4 | Choisir la même place verte dans les deux fenêtres puis essayer de la réserver dans les deux. | Une seule réservation ouverte. Si l’affichage s’est déjà actualisé, le second bouton a disparu. Le test A3 reproduit la collision exacte. |
 | C5 | Avec le titulaire, annuler puis réserver de nouveau, confirmer l’entrée et libérer. | Les statuts passent par Annulée, Réservée, En cours, Terminée. L’historique permet de distinguer les deux références. |
-| C6 | Comme administrateur, régler le seuil à 1 % puis le remettre à 80 %. | Les sites occupés sont signalés. Les modifications apparaissent dans l’historique administrateur. |
+| C6 | Dans **Administration**, régler le seuil à 1 % et cliquer sur **Appliquer**. Consulter le tableau de bord puis rétablir 80 %. | Les sites occupés sont signalés. Les modifications apparaissent dans l’historique administrateur. |
 | C7 | Exporter le CSV, noter une référence active, fermer les clients et relancer la démo. | La référence existe toujours. Le CSV contient les lignes accessibles au compte exportateur. |
 | C8 | En lancement séparé, arrêter le serveur pendant que le client est ouvert puis le relancer. | Données figées signalées, nouvelle connexion requise après redémarrage du serveur. Les agents réémettent leurs états. |
 

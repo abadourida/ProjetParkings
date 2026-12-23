@@ -9,24 +9,25 @@ import static parking.client.Style.*;
 final class Connexion extends JPanel {
     final JTextField nom = new JTextField();
     final JPasswordField mot = new JPasswordField();
-    final JButton ouvrir = bouton("Se connecter", BLEU, BLANC);
-    final JLabel erreur = texte(" ", 13, ROUGE, false);
+    final JButton ouvrir = principal("Se connecter");
+    final JLabel erreur = texte(" ", 12, CARMIN, false);
 
     Connexion(BiConsumer<String, String> connecter) {
         super(new GridBagLayout());
-        setBackground(NUIT);
-        JPanel carte = panneau(new GridLayout(0, 1, 0, 8), BLANC);
-        carte.setBorder(marge(30, 36));
-        carte.setPreferredSize(new Dimension(430, 420));
-        carte.add(ligne(8, logo(), texte("Gestion des parkings", 21, NUIT, true)));
-        carte.add(texte("Identifiant", 14, GRIS, true));
-        nom.setBorder(cadre(6, 10));
-        carte.add(nom);
-        carte.add(texte("Mot de passe", 14, GRIS, true));
-        mot.setBorder(cadre(6, 10));
-        carte.add(mot);
-        carte.add(erreur);
-        carte.add(ouvrir);
+        setBackground(FOND);
+        Carte carte = new Carte(new BorderLayout(0, 26), 32, 34);
+        carte.add(marque(), BorderLayout.NORTH);
+        saisie(nom);
+        saisie(mot);
+        nom.setPreferredSize(new Dimension(306, 36));
+        mot.setPreferredSize(new Dimension(306, 36));
+        ouvrir.setFont(police(13, true));
+        ouvrir.setPreferredSize(new Dimension(306, 37));
+        JPanel bas = panneau(new BorderLayout(0, 8), null);
+        bas.add(erreur, BorderLayout.NORTH);
+        bas.add(ouvrir);
+        carte.add(pile(16, titre("Connexion"), champ("Identifiant", nom),
+                champ("Mot de passe", mot), bas));
         add(carte);
         ouvrir.addActionListener(e -> {
             ouvrir.setEnabled(false);

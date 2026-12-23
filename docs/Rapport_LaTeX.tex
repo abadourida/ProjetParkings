@@ -1,0 +1,896 @@
+% !TeX program = pdflatex
+% !TeX encoding = UTF-8
+% Rapport de projet | Gestion intelligente de parkings
+%
+% Dans le dossier qui contient ce fichier, exécuter deux fois
+%     pdflatex -halt-on-error Rapport_LaTeX.tex
+% Conserver sources/vue0.png, sources/vue1.png et sources/vue2.png.
+% Les sept schémas sont dessinés dans ce fichier avec l'environnement picture.
+% Pour éditer le texte, rechercher les commentaires numérotés 01 à 18.
+% Aucun script, fichier de police local ou accès réseau n'est nécessaire.
+
+\documentclass[a4paper,11pt]{article}
+
+% -------- Informations à personnaliser avant la remise -------------------------
+\newcommand{\Annee}{2026--2027}
+\newcommand{\Module}{Multi-threading et programmation réseaux}
+\newcommand*{\Equipe}{}        % Inscrire les noms entre les dernières accolades.
+\newcommand*{\Encadrant}{}     % Indiquer le nom de la personne qui encadre le projet.
+\newcommand*{\Etablissement}{} % Ajouter un établissement ou une filière si nécessaire.
+
+% -------- Typographie et mise en page ------------------------------------------
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[a4paper,left=18mm,right=18mm,top=30mm,bottom=23mm,
+            headheight=26pt,headsep=15pt,footskip=31pt]{geometry}
+\usepackage{graphicx,color,array,tabularx,colortbl,amsmath}
+\usepackage{fancyhdr}
+\usepackage[unicode,hidelinks,pdfdisplaydoctitle=true]{hyperref}
+\hypersetup{
+  pdftitle={Gestion intelligente de parkings},
+  pdfsubject={Rapport technique de programmation concurrente et distribuée},
+  pdfauthor={\Equipe},
+  pdfkeywords={Java, threads, UDP, TCP, RMI, Swing, MVC, UML},
+  pdflang={fr-FR}
+}
+\renewcommand{\familydefault}{\sfdefault}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0pt}
+\setlength{\tabcolsep}{7pt}
+\renewcommand{\arraystretch}{1.99}
+\setlength{\extrarowheight}{2pt}
+\raggedbottom
+\frenchspacing
+% Le document reste compilable sur une installation minimale sans babel-french.
+\hyphenpenalty=10000
+\exhyphenpenalty=10000
+
+\definecolor{Nuit}{rgb}{.072,.148,.275}
+\definecolor{Texte}{rgb}{.166,.239,.334}
+\definecolor{Discret}{rgb}{.310,.390,.490}
+\definecolor{Bleu}{rgb}{.115,.287,.720}
+\definecolor{Vert}{rgb}{.000,.386,.310}
+\definecolor{Menthe}{rgb}{.408,.903,.780}
+\definecolor{Ecume}{rgb}{.885,.973,.951}
+\definecolor{Brume}{rgb}{.944,.961,.990}
+\definecolor{Filet}{rgb}{.806,.855,.912}
+\definecolor{Orange}{rgb}{.985,.755,.411}
+\definecolor{Sable}{rgb}{1,.944,.850}
+\definecolor{Ocre}{rgb}{.545,.265,.000}
+\definecolor{Asphalte}{rgb}{.195,.301,.472}
+
+\newcommand{\Rubrique}{}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\color{Nuit}\sffamily\bfseries
+  \colorbox{Nuit}{\makebox[12pt]{\color{Menthe}\large P}}\quad
+  \fontsize{8.8}{10}\selectfont PARC\quad/\quad GESTION INTELLIGENTE DES PARKINGS}
+\fancyhead[R]{\color{Vert}\fontsize{8.8}{10}\selectfont\bfseries\MakeUppercase{\Rubrique}}
+\fancyfoot[L]{\color{Discret}\small\Module\quad/\quad\Annee}
+\fancyfoot[R]{\color{Nuit}\small\bfseries\thepage\quad/\quad\pageref*{finrapport}}
+\renewcommand{\headrulewidth}{.6pt}
+\renewcommand{\footrulewidth}{.6pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{Filet}\leaders\hrule height .6pt\hfill}}
+\renewcommand{\footrule}{\hbox to\headwidth{\color{Filet}\leaders\hrule height .6pt\hfill}}
+
+% -------- Composants réutilisables ----------------------------------------------
+% Une fiche commence sur une page neuve. Ses renvois suivent la pagination réelle.
+\newcommand{\Fiche}[4]{%
+  \clearpage
+  \renewcommand{\Rubrique}{#2}%
+  \pdfbookmark[1]{#3}{signet-#1}\phantomsection\label{#1}%
+  \vspace*{5pt}{\fontsize{25}{29}\selectfont\bfseries\color{Nuit}#3\par}%
+  \vspace{8pt}%
+  {\fontsize{13.5}{18.2}\selectfont\color{Bleu}#4\par}%
+  \vspace{13pt}%
+}
+\newcommand{\Titre}[1]{%
+  \par\addvspace{17pt}%
+  {\fontsize{15}{19.5}\selectfont\bfseries\color{Nuit}#1\par}%
+  \nobreak\vspace{5pt}%
+}
+\newcommand{\Mot}[1]{\leavevmode\textcolor{Nuit}{\texttt{#1}}}
+\newcommand{\Bilan}[2]{%
+  \par\addvspace{18pt}%
+  \begingroup\setlength{\fboxsep}{12.5pt}%
+  \noindent\colorbox{Ecume}{%
+    \begin{minipage}{\dimexpr\linewidth-2\fboxsep\relax}
+      \raggedright\color{Nuit}\fontsize{11.5}{15.4}\selectfont
+      {\bfseries\color{Vert}#1\par}\vspace{3pt}#2
+    \end{minipage}}\par
+  \endgroup
+}
+\newcommand{\Extrait}[1]{%
+  \par\addvspace{13pt}%
+  \begingroup\setlength{\fboxsep}{12.5pt}%
+  \noindent\colorbox{Nuit}{%
+    \begin{minipage}{\dimexpr\linewidth-2\fboxsep\relax}
+      \raggedright\ttfamily\fontsize{10.1}{14.5}\selectfont\color{Menthe}#1
+    \end{minipage}}\par
+  \endgroup\addvspace{12pt}%
+}
+\newcommand{\Legende}[1]{%
+  \par\nobreak\vspace{4pt}{\color{Discret}\fontsize{9.8}{12}\selectfont#1\par}%
+  \addvspace{12pt}%
+}
+\newcommand{\VueSwing}[2][]{%
+  \par\begingroup\setlength{\fboxsep}{0pt}\setlength{\fboxrule}{.6pt}%
+  \fcolorbox{Filet}{white}{\includegraphics[width=\dimexpr\linewidth-2\fboxrule\relax,#1]{sources/vue#2.png}}%
+  \par\endgroup
+}
+\newcommand{\Entete}[1]{\leavevmode\textcolor{white}{\bfseries#1}}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash\bfseries}p{#1}}
+\newcolumntype{M}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newenvironment{Tableau}{%
+  \par\addvspace{17pt}\begingroup\fontsize{10.8}{14.4}\selectfont
+}{\par\endgroup\addvspace{12pt}}
+\newcommand{\Lien}[2]{\leavevmode\hyperref[#1]{\textcolor{Bleu}{#2}}}
+\newcommand{\Plage}[2]{\Lien{#1}{\pageref*{#1}}\textcolor{Bleu}{--}\Lien{#2}{\pageref*{#2}}}
+
+% -------- Outils de dessin des schémas vectoriels -------------------------------
+% Les coordonnées sont exprimées en points. Origine en bas à gauche, largeur 480.
+\newenvironment{Schema}[1]{%
+  \par\addvspace{6pt}\begingroup\centering
+  \setlength{\unitlength}{1pt}\thicklines\linethickness{.8pt}%
+  \begin{picture}(480,#1)
+}{\end{picture}\par\endgroup\addvspace{10pt}}
+\newcommand{\Etiquette}[4]{%
+  \put(#1,#2){\makebox(0,0){\color{#3}\fontsize{9.8}{11}\selectfont\bfseries #4}}}
+\newcommand{\Boite}[8]{% x, y, largeur, hauteur, fond, encre, titre, détail
+  \put(#1,#2){\begingroup\setlength{\fboxsep}{0pt}%
+    \colorbox{#5}{\makebox(#3,#4){\color{#6}\shortstack{%
+      {\fontsize{11.2}{13}\selectfont\bfseries #7}\\[3pt]%
+      {\fontsize{9.7}{11}\selectfont #8}}}}%
+    \endgroup}}
+% Les flèches et les silhouettes utilisent une police de dessin. En PDF,
+% leur attribuer un texte de remplacement vide évite de copier des signes
+% parasites lorsque l'on sélectionne le texte d'un schéma.
+\newcommand{\Dessin}[1]{%
+  \ifdefined\pdfliteral\pdfliteral direct{/Span << /ActualText () >> BDC}\fi
+  #1%
+  \ifdefined\pdfliteral\pdfliteral direct{EMC}\fi}
+\newcommand{\Vers}[6]{% x, y, direction horizontale, verticale, longueur, couleur
+  \put(#1,#2){\color{#6}\Dessin{\vector(#3,#4){#5}}}}
+\newcommand{\Trait}[6]{%
+  \put(#1,#2){\color{#6}\line(#3,#4){#5}}}
+\newcommand{\Triangle}[3]{% pointe de généralisation UML, dirigée vers le haut
+  \put(#1,#2){\color{#3}\Dessin{\put(0,0){\line(1,0){10}}\put(0,0){\line(1,2){5}}%
+    \put(10,0){\line(-1,2){5}}}}}
+\newcommand{\Acteur}[3]{% centre du corps et légende
+  \put(#1,#2){\color{Nuit}
+    \Dessin{\put(0,15){\circle{10}}%
+    \put(0,10){\line(0,-1){14}}
+    \put(-11,5){\line(1,0){22}}
+    \put(0,-4){\line(-1,-1){10}}
+    \put(0,-4){\line(1,-1){10}}}%
+    \put(0,-24){\makebox(0,0){\fontsize{9.5}{11}\selectfont\bfseries #3}}}}
+\newcommand{\Cas}[3]{% ordonnée, texte, couleur du cas d'utilisation
+  \put(315,#1){\color{#3}
+    \qbezier(-132,0)(-132,15)(0,15)
+    \qbezier(0,15)(132,15)(132,0)
+    \qbezier(132,0)(132,-15)(0,-15)
+    \qbezier(0,-15)(-132,-15)(-132,0)
+    \makebox(0,0){\color{Nuit}\fontsize{10}{12}\selectfont\bfseries #2}}}
+\newcommand{\Classe}[5]{% x, y, nom, attributs, opérations
+  \put(#1,#2){\put(0,0){\color{Filet}\framebox(142,104){}}%
+    \put(0,78){\begingroup\setlength{\fboxsep}{0pt}%
+      \colorbox{Nuit}{\makebox(142,26){\color{white}\fontsize{10.1}{11}\selectfont
+        \bfseries #3}}\endgroup}%
+    \put(0,40){\color{Filet}\line(1,0){142}}%
+    \put(6,59){\makebox(0,0)[l]{\color{Texte}\fontsize{9.3}{11.8}\selectfont\shortstack[l]{#4}}}%
+    \put(6,20){\makebox(0,0)[l]{\color{Vert}\fontsize{9.3}{11.8}\selectfont\shortstack[l]{#5}}}}}
+\newcommand{\Participant}[2]{% abscisse, participant de la séquence
+  \put(#1,0){%
+    \multiput(0,1)(0,6){36}{\color{Filet}\line(0,1){3.7}}%
+    \put(-54,217){\begingroup\setlength{\fboxsep}{0pt}%
+       \colorbox{Nuit}{\makebox(108,29){\color{white}\fontsize{10}{12}\selectfont\bfseries #2}}%
+       \endgroup}}}
+% Appel et retour entre deux lignes de vie. Les réponses sont en pointillés.
+% Paramètres : x de départ, x d'arrivée, ordonnée, libellé.
+\newcommand{\Appel}[4]{%
+  \ifnum#2>#1 \Vers{#1}{#3}{1}{0}{\the\numexpr#2-#1\relax}{Bleu}%
+  \else \Vers{#1}{#3}{-1}{0}{\the\numexpr#1-#2\relax}{Bleu}\fi
+  \Etiquette{\the\numexpr(#1+#2)/2\relax}{\the\numexpr#3+10\relax}{Bleu}{#4}}
+\newcommand{\Retour}[4]{%
+  \ifnum#2>#1
+    \multiput(#1,#3)(6,0){\the\numexpr(#2-#1-6)/6\relax}{\color{Vert}\line(1,0){3.5}}%
+    \Vers{\the\numexpr#2-6\relax}{#3}{1}{0}{6}{Vert}%
+  \else
+    \multiput(#1,#3)(-6,0){\the\numexpr(#1-#2-6)/6\relax}{\color{Vert}\line(-1,0){3.5}}%
+    \Vers{\the\numexpr#2+6\relax}{#3}{-1}{0}{6}{Vert}%
+  \fi
+  \Etiquette{\the\numexpr(#1+#2)/2\relax}{\the\numexpr#3+10\relax}{Vert}{#4}}
+
+% -------- 01  Couverture -------------------------------------------------------
+\newcommand{\Place}[2]{%
+  \begingroup\setlength{\fboxsep}{0pt}%
+  \colorbox{#1}{\makebox[53pt]{\rule[-24pt]{0pt}{58pt}%
+    \fontsize{14}{16}\selectfont\bfseries
+    \def\FondPlace{#1}\def\Fonce{Asphalte}%
+    \ifx\FondPlace\Fonce\color{white}\else\color{Nuit}\fi#2}}\endgroup}
+\newcommand{\Libre}[1]{\Place{Menthe}{#1}}
+\newcommand{\Prise}[1]{\Place{Asphalte}{#1}}
+\newcommand{\Reservee}[1]{\Place{Orange}{#1}}
+
+\begin{document}
+\pagecolor{Nuit}\color{white}\thispagestyle{empty}
+\pdfbookmark[0]{Gestion intelligente de parkings}{couverture}
+{\setlength{\fboxsep}{5pt}\colorbox{Menthe}{\makebox[22pt]{%
+  \color{Nuit}\fontsize{21}{24}\selectfont\bfseries P}}%
+  \hspace{10pt}\large\bfseries PARC\quad/\quad RAPPORT TECHNIQUE\par}
+\vspace{34pt}
+{\fontsize{40}{45}\selectfont\bfseries Gestion intelligente\\
+ \textcolor{Menthe}{de parkings}\par}
+\vspace{14pt}
+{\fontsize{17}{22}\selectfont Architecture distribuée en Java, simulation de capteurs\\
+ et réservation concurrente de places.\par}
+\vfill
+% L'état des 24 cases correspond à P01 dans la capture du plan.
+{\setlength{\tabcolsep}{5pt}\renewcommand{\arraystretch}{1}
+\begin{tabular}{@{}cccccc@{}}
+  \Prise{01} & \Prise{02} & \Libre{03} & \Libre{04} & \Prise{05} & \Libre{06}\\\noalign{\vskip 9pt}
+  \Prise{07} & \Prise{08} & \Libre{09} & \Reservee{10} & \Prise{11} & \Libre{12}\\\noalign{\vskip 9pt}
+  \Prise{13} & \Libre{14} & \Libre{15} & \Prise{16} & \Prise{17} & \Libre{18}\\\noalign{\vskip 9pt}
+  \Prise{19} & \Prise{20} & \Libre{21} & \Libre{22} & \Prise{23} & \Libre{24}
+\end{tabular}\par}
+\vfill
+\ifx\Equipe\empty\else{\large\bfseries\Equipe\par}\smallskip\fi
+\ifx\Encadrant\empty\else Encadrement\quad\Encadrant\par\smallskip\fi
+\ifx\Etablissement\empty\else\Etablissement\par\smallskip\fi
+{\color{Menthe}\bfseries\MakeUppercase{\Module}\par}
+\vspace{6pt}
+{\large Année universitaire \Annee\par}
+\clearpage
+\nopagecolor\color{Texte}
+\raggedright
+\fontsize{12}{16.9}\selectfont
+
+% -------- 02  Cadrage et sommaire cliquable ------------------------------------
+\Fiche{cadrage}{Cadrage}{Le problème à résoudre}
+{Comment garantir une place à son titulaire si un autre client ou un capteur
+demande la même place au même instant~?}
+
+\Titre{Un cas concret}
+À Casa Voyageurs, deux clients voient la place~4 en vert. Entre la consultation
+du plan et le clic, le capteur peut lui aussi simuler une entrée. Le serveur doit
+prendre une seule décision et la communiquer aux trois participants.
+
+\Titre{Objectifs vérifiables}
+Le client recherche un parking, consulte les places et suit sa réservation
+jusqu’à la sortie. Le gestionnaire surveille la capacité, les alertes et les
+interruptions. Chaque opération acceptée laisse une trace datée qui permet
+au serveur de reconstruire le plan après un redémarrage.
+
+\Titre{Sommaire}
+\begin{Tableau}
+\begin{tabularx}{\linewidth}{L{105pt}Y>{\raggedleft\arraybackslash}p{46pt}}
+\rowcolor{Nuit}\Entete{Partie} & \Entete{Questions traitées} & \Entete{Pages}\\
+\rowcolor{Brume}\Lien{cas}{Architecture} & Acteurs, processus et classes & \Plage{cas}{classes}\\
+\Lien{cycle}{Domaine} & États des places et règles de calcul & \Lien{cycle}{\pageref*{cycle}}\\
+\rowcolor{Brume}\Lien{udp}{Réseau} & Datagrammes, événements et appels distants & \Plage{udp}{rmi}\\
+\Lien{threads}{Concurrence} & Threads, conflits et indisponibilités & \Plage{threads}{panne}\\
+\rowcolor{Brume}\Lien{journal}{Données et interface} & Journal, contrôleur et écrans Swing & \Plage{journal}{suivi}\\
+\Lien{tests}{Validation} & Tests, lancement et limites & \Plage{tests}{demo}\\
+\end{tabularx}
+\end{Tableau}
+
+\Bilan{Périmètre de la maquette}
+{Les trois sites configurés représentent 76~places simulées. La réservation
+est immédiate et reste valable jusqu’à une action explicite. Le projet
+ne requiert ni matériel physique, ni paiement, ni gestion de créneaux horaires.}
+
+% -------- 03  UML | Cas d'utilisation -----------------------------------------
+\Fiche{cas}{UML / Cas d’utilisation}{Qui peut agir sur le système~?}
+{Les deux profils se connectent avec le client Swing. Chaque agent se présente
+séparément avec l’identifiant du site et celui de son instance de simulation.}
+
+\begin{Schema}{272}
+  \put(117,1){\color{Filet}\framebox(362,270){}}
+  \put(130,252){\color{Nuit}\small\bfseries Système de gestion des parkings}
+  \Acteur{49}{195}{Utilisateur}
+  \Acteur{49}{92}{Administrateur}
+  \Acteur{49}{29}{Agent Java}
+  % Généralisation de l'administrateur vers l'utilisateur
+  \Trait{49}{112}{0}{1}{41}{Nuit}
+  \Triangle{44}{153}{Nuit}
+  % Associations entre les rôles et les cas d'utilisation
+  {\color{Discret}
+   \qbezier(63,199)(123,214)(183,229)
+   \qbezier(63,199)(123,197)(183,195)
+   \qbezier(63,199)(123,180)(183,161)
+   \qbezier(63,199)(123,163)(183,127)
+   \qbezier(63,96)(123,94.5)(183,93)
+   \qbezier(63,96)(123,77.5)(183,59)
+   \qbezier(63,33)(123,29)(183,25)}
+  \Cas{229}{Se connecter}{Bleu}
+  \Cas{195}{Rechercher et filtrer les parkings}{Bleu}
+  \Cas{161}{Gérer ses propres réservations}{Bleu}
+  \Cas{127}{Consulter et exporter l’historique}{Bleu}
+  \Cas{93}{Administrer les places et réservations}{Bleu}
+  \Cas{59}{Régler le seuil d’alerte}{Bleu}
+  \Cas{25}{Émettre un état ou un événement}{Vert}
+\end{Schema}
+
+\Titre{Utilisateur et administrateur}
+L’utilisateur consulte les disponibilités, réserve une place, annule sa réservation
+ou confirme son entrée puis sa sortie. Il voit les événements publics et ses
+propres opérations. L’administrateur hérite de ces droits, supervise toutes les
+réservations, règle le seuil et peut libérer une place occupée par la simulation.
+
+\Titre{Agent logiciel}
+L’agent annonce son état initial et envoie des relevés périodiques. Il propose
+les entrées et sorties simulées, puis applique la décision du serveur. Une panne
+simulée interrompt les messages sur les deux canaux.
+
+\Bilan{Vérification côté serveur}
+{À la connexion, le serveur associe le rôle au jeton de session. Il revérifie les
+droits sur la réservation visée à chaque appel, y compris lorsque le client
+invoque une méthode RMI directement.}
+
+% -------- 04  Architecture de déploiement --------------------------------------
+\Fiche{architecture}{Architecture}{Trois composants distribués}
+{Les trois agents, le serveur et le client de démonstration s’exécutent dans
+cinq machines virtuelles Java distinctes.}
+
+\begin{Schema}{251}
+  % Chaque agent utilise les deux canaux. Le cadre regroupe les trois JVM.
+  \put(1,63){\color{Filet}\framebox(116,186){}}
+  \Boite{7}{191}{104}{52}{Ecume}{Vert}{Agent P01}{24 places}
+  \Boite{7}{130}{104}{52}{Ecume}{Vert}{Agent P02}{20 places}
+  \Boite{7}{69}{104}{52}{Ecume}{Vert}{Agent P03}{32 places}
+  \Boite{208}{63}{136}{186}{Nuit}{white}{Serveur central}{GestionParkings}
+  \Etiquette{276}{219}{Menthe}{Sockets Java}
+  \Etiquette{276}{91}{Menthe}{Moniteur partagé}
+  \Boite{391}{133}{88}{66}{Brume}{Bleu}{Client}{Swing MVC}
+  \Boite{208}{1}{136}{39}{Sable}{Ocre}{Journal TSV}{Disque local}
+  \Boite{391}{1}{88}{48}{Brume}{Bleu}{Registre}{Port 1099}
+  \Vers{117}{193}{1}{0}{91}{Bleu}
+  \Etiquette{162}{205}{Bleu}{UDP 5100}
+  \Vers{117}{117}{1}{0}{91}{Vert}
+  \Vers{208}{108}{-1}{0}{91}{Vert}
+  \Etiquette{162}{130}{Vert}{TCP 5101}
+  \Vers{391}{171}{-1}{0}{47}{Bleu}
+  \Vers{344}{162}{1}{0}{47}{Bleu}
+  \Etiquette{367}{184}{Bleu}{RMI}
+  \Etiquette{367}{150}{Bleu}{5102}
+  \Vers{276}{63}{0}{-1}{23}{Ocre}
+  \Vers{428}{133}{0}{-1}{84}{Bleu}
+  \Vers{440}{49}{0}{1}{84}{Bleu}
+  \Etiquette{461}{90}{Bleu}{stub}
+\end{Schema}
+
+\Titre{Une responsabilité par composant}
+Chaque agent connaît sa capacité et simule ses véhicules. Le serveur conserve
+la version de référence de chaque site, arbitre les écritures et publie son
+interface distante. Swing affiche des copies sérialisées sans lire le fichier
+du serveur.
+
+\Titre{Démarrage}
+\Mot{Demo} initialise le serveur et le registre dans la même JVM. Une fois le
+service \Mot{Parkings} publié, \Mot{ProcessBuilder} lance une JVM par identifiant
+configuré et une JVM pour le client. Les composants peuvent aussi démarrer
+depuis des terminaux séparés.
+
+\Bilan{Lecture du schéma}
+{Le registre sur le port~1099 donne au client le représentant distant du service,
+appelé \emph{stub}. Les appels métier passent ensuite par le port~5102. Chaque
+agent utilise le port~5100 pour ses états et le port~5101 pour ses événements.}
+
+% -------- 05  UML | Classes ----------------------------------------------------
+\Fiche{classes}{UML / Classes}{Le contrat et ses implémentations}
+{Cette vue partielle présente les classes des paquets \Mot{parking.client},
+\Mot{parking.commun} et \Mot{parking.serveur}.}
+
+\begin{Schema}{262}
+  \Classe{1}{157}{Client}
+    {$-$ vue : Vue\\$-$ session : Session}
+    {$+$ agir(\ldots)\\$-$ actualiser()}
+  \Classe{169}{157}{\shortstack{«~interface~»\\ServiceParking}}
+    {$+$ connecter(\ldots) : Session\\$+$ consulter(jeton) : Tableau}
+    {$+$ agir(\ldots)\\$+$ reglerSeuil(\ldots)}
+  \Classe{337}{157}{Tableau}
+    {$-$ seuil : int\\$-$ parkings : List\textless Parking\textgreater}
+    {$+$ reservations()\\$+$ evenements()}
+  \Classe{1}{1}{Serveur}
+    {$-$ udp : DatagramSocket\\$-$ tcp : ServerSocket}
+    {$+$ demarrer()\\$-$ servir(socket)}
+  \Classe{169}{1}{GestionParkings}
+    {$-$ parcs : Map\\$-$ reservations : Map}
+    {$+$ recevoir(Etat) : boolean\\$+$ traiter(Signal) : Reponse}
+  \Classe{337}{1}{Journal}
+    {$-$ fichier : Path\\$-$ lignes : List\textless Evenement\textgreater}
+    {$\sim$ ajouter(Evenement)\\$\sim$ lignes() : List}
+  \Vers{143}{209}{1}{0}{26}{Bleu}
+  \Vers{311}{209}{1}{0}{26}{Bleu}
+  \Vers{143}{53}{1}{0}{26}{Bleu}
+  \Vers{311}{53}{1}{0}{26}{Bleu}
+  \Etiquette{156}{65}{Nuit}{1}
+  \Etiquette{324}{65}{Nuit}{1}
+  \multiput(240,105)(0,6){7}{\color{Bleu}\line(0,1){3.5}}
+  \Triangle{235}{147}{Bleu}
+  \Etiquette{269}{130}{Bleu}{réalise}
+\end{Schema}
+
+\Titre{Contrat commun}
+\Mot{ServiceParking} étend \Mot{Remote}. \Mot{GestionParkings} implémente ce
+contrat et reçoit aussi les messages des sockets. \Mot{Serveur} exporte l’objet
+avec \Mot{UnicastRemoteObject}. Le client conserve une référence au service
+distant et les valeurs nécessaires à l’affichage.
+
+\Titre{Objets échangés}
+Les \emph{records} \Mot{Session}, \Mot{Parking}, \Mot{Reservation}, \Mot{Evenement}
+et \Mot{Tableau} sont sérialisables. Les collections renvoyées sont des copies
+non modifiables. La structure interne \Mot{Parc} conserve le plan mutable, sa
+version, l’instance et le dernier contact.
+
+\Titre{Partie agent}
+\Mot{Agent} possède un objet \Mot{Capteurs} et une file de \Mot{Signal}.
+Les types \Mot{Etat}, \Mot{Signal} et \Mot{Reponse} de \Mot{Protocole}
+centralisent l’encodage et le décodage des trames.
+
+% -------- 06  États et calculs -------------------------------------------------
+\Fiche{cycle}{Domaine}{Le cycle de vie d’une place}
+{Une place appartient à un seul état. La réservation bloque l’accès à la
+place sans augmenter le nombre de véhicules présents.}
+
+\begin{Schema}{190}
+  \Boite{10}{102}{91}{48}{Ecume}{Vert}{Libre}{L}
+  \Boite{187}{102}{104}{48}{Sable}{Ocre}{Réservée}{R}
+  \Boite{378}{102}{92}{48}{Brume}{Bleu}{En cours}{C}
+  \Boite{10}{1}{91}{45}{Brume}{Bleu}{Occupée}{X}
+  \Vers{101}{137}{1}{0}{86}{Bleu}
+  \Etiquette{144}{146}{Bleu}{Réserver}
+  \Vers{187}{115}{-1}{0}{86}{Vert}
+  \Etiquette{144}{104}{Vert}{Annuler}
+  \Vers{291}{126}{1}{0}{87}{Bleu}
+  \Etiquette{334}{136}{Bleu}{Entrée}
+  \Trait{424}{150}{0}{1}{22}{Vert}
+  \Trait{424}{172}{-1}{0}{369}{Vert}
+  \Vers{55}{172}{0}{-1}{22}{Vert}
+  \Etiquette{240}{182}{Vert}{Libérer et clôturer la réservation}
+  \Vers{39}{102}{0}{-1}{56}{Bleu}
+  \Vers{70}{46}{0}{1}{56}{Vert}
+  \Etiquette{18}{74}{Bleu}{Entrée}
+  \Etiquette{91}{74}{Vert}{Sortie}
+  \put(138,37){\makebox(0,0)[l]{\parbox{334pt}{\small\raggedright
+    \textcolor{Nuit}{\bfseries Deux origines de l’occupation}\par\smallskip
+    Un véhicule simulé peut quitter une place X. Une place C reste sous le
+    contrôle du titulaire ou de l’administrateur.}}}
+\end{Schema}
+
+\Titre{Calcul de la disponibilité}
+Pour un site actif, chaque caractère du plan correspond à une place numérotée
+à partir de~1. Les compteurs $n_L$, $n_R$, $n_X$ et $n_C$ désignent les
+effectifs de chaque état. Les véhicules présents occupent les places X ou C.
+\[
+  \underbrace{N}_{\text{capacité}}
+  = \underbrace{n_L}_{\text{libres}}+\underbrace{n_R}_{\text{réservées}}
+  + \underbrace{n_X+n_C}_{\text{occupées}}
+  \qquad\qquad
+  \text{Occupation en \%} = 100\,\frac{n_X+n_C}{N}
+\]
+
+\Titre{Exemple de lecture}
+Avec 12~véhicules garés et une place réservée sur un site de 24~places,
+il reste 11~places disponibles. Le taux d’occupation est de 50\,\%. Un parking
+peut être complet au sens de la disponibilité sans atteindre 100\,\%
+d’occupation.
+
+\Bilan{Durée de vie de la référence}
+{Une annulation conserve le statut \Mot{ANNULEE} dans l’historique. Une
+sortie après confirmation produit \Mot{TERMINEE}. Une nouvelle réservation
+de la même place reçoit une autre référence.}
+
+
+% -------- 07  Réseau | Datagrammes UDP -----------------------------------------
+\Fiche{udp}{Réseau / UDP}{Un état par datagramme}
+{Chaque seconde, l’agent transmet son plan complet au port~5100. Le serveur
+identifie le site, suit sa présence et vérifie les compteurs reçus.}
+
+\Titre{Structure de la trame}
+L’agent construit un \Mot{Etat} et l’encode en UTF-8. La barre verticale
+sépare les champs. Un UUID distingue deux lancements d’un même agent.
+Cet exemple utilise un site de test de quatre places, dont deux libres.
+
+\Extrait{P01|45c9752d-f67f-4778-a7ba-f80ada923404|9|1797555600000|3|4|2|LXRL}
+
+\begin{Tableau}
+\begin{tabularx}{\linewidth}{L{133pt}Y}
+\rowcolor{Nuit}\Entete{Champs} & \Entete{Interprétation à la réception}\\
+\rowcolor{Brume}Site et UUID & Identifier le parking et le processus émetteur.\\
+Numéro & Rejeter les répétitions et les datagrammes arrivés en retard.\\
+\rowcolor{Brume}Date en millisecondes & Lire le repère temporel de l’agent dans la trame.\\
+Version & Repérer une divergence entre deux plans de même version.\\
+\rowcolor{Brume}Total et disponibilités & Vérifier la longueur du plan et le nombre de caractères L.\\
+Plan & Décoder les états L, X, R et C de 1 à 500~places.\\
+\end{tabularx}
+\end{Tableau}
+
+\Titre{Du premier envoi au suivi courant}
+Pour un site neuf, le premier relevé initialise l’occupation. Le serveur remplace
+par L tout code R ou C reçu à cette étape. Une fois ce plan connu, seuls les
+mouvements TCP validés et les commandes RMI changent les places. Les relevés
+UDP suivants confirment la présence de l’agent et révèlent les divergences.
+
+\Bilan{Perte d’un datagramme}
+{Le relevé suivant contient le plan complet. Pour mesurer l’inactivité,
+le serveur utilise l’heure locale de réception. Un décalage de l’horloge de
+l’agent ne modifie donc pas le délai.}
+
+% -------- 08  Réseau | Événements TCP ------------------------------------------
+\Fiche{tcp}{Réseau / TCP}{Valider les mouvements}
+{Le serveur écoute sur le port~5101. Une connexion courte transporte une
+proposition de mouvement et sa réponse, chacune sur une ligne UTF-8.}
+
+\Titre{Du capteur à la validation}
+\Mot{Capteurs} choisit une entrée sur une place~L ou une sortie sur une place~X.
+Il exclut les places R et C. Le thread TCP retire la proposition de la file et
+l’envoie avec l’identifiant du site, l’UUID, la version du plan, le type
+et le numéro de place.
+
+\Extrait{P01|45c9752d-f67f-4778-a7ba-f80ada923404|3|ENTREE|1\\
+         OK|4|XXRL}
+
+\begin{Tableau}
+\begin{tabularx}{\linewidth}{L{127pt}Y}
+\rowcolor{Nuit}\Entete{Signal} & \Entete{Interprétation}\\
+\rowcolor{Brume}ENTREE / SORTIE & Mouvement ordinaire sur une place du plan.\\
+COMPLET & Demande d’entrée sur la dernière place libre.\\
+\rowcolor{Brume}REOUVERTURE & Demande de sortie alors que le parking est complet.\\
+ANOMALIE & Défaut simulé, journalisé sans déplacer de véhicule.\\
+\rowcolor{Brume}SYNCHRO & Récupération du plan initial ou attente si tout est réservé.\\
+\end{tabularx}
+\end{Tableau}
+
+\Titre{Conflit avec une réservation}
+La réponse de l’exemple confirme l’entrée sur la place~1 et la version~4.
+Si un client a déjà réservé cette place, le serveur refuse la proposition
+basée sur la version~3. Il renvoie le plan actuel, par exemple \Mot{SYNC|4|RXRL}.
+L’agent remplace sa copie sous verrou avant le prochain mouvement.
+
+\Bilan{Coupure avant la réponse}
+{Si l’accusé de réception se perd après la validation, l’agent possède encore
+l’ancienne version. Le prochain échange le resynchronise sans appliquer
+deux fois le mouvement précédent.}
+
+% -------- 09  Réseau | Java RMI ------------------------------------------------
+\Fiche{rmi}{Réseau / Java RMI}{Les services accessibles à Swing}
+{Le client cherche le nom \Mot{Parkings} dans le registre intégré au serveur.
+Il appelle ensuite les méthodes de \Mot{ServiceParking} depuis un thread dédié.}
+
+\Extrait{Registry registre = LocateRegistry.getRegistry(config.hote, config.registre);\\
+ServiceParking service = (ServiceParking) registre.lookup(ServiceParking.NOM);\\
+Session s = service.connecter(nom, mot);\\
+Tableau tableau = service.consulter(s.jeton());}
+
+\begin{Tableau}
+\begin{tabularx}{\linewidth}{L{95pt}Y}
+\rowcolor{Nuit}\Entete{Méthode} & \Entete{Effet et résultat}\\
+\rowcolor{Brume}connecter & Vérifie le compte et crée un jeton associé au rôle.\\
+consulter & Renvoie sites, réservations visibles, seuil et événements récents.\\
+\rowcolor{Brume}agir & Contrôle le jeton, le site, la place, la référence et l’action.\\
+reglerSeuil & Permet à l’administrateur de fixer un seuil entre 1 et 100\,\%.\\
+\rowcolor{Brume}historique & Renvoie tous les événements visibles pour l’export CSV.\\
+deconnecter & Supprime la session correspondant au jeton.\\
+\end{tabularx}
+\end{Tableau}
+
+\Titre{Erreurs métier et indisponibilité}
+Le serveur signale une place déjà prise avec une exception \Mot{Refus}
+qui contient un message lisible. Une panne de transport déclenche un
+avertissement. Lors des consultations suivantes, le client recherche à nouveau
+le service. Si le serveur a redémarré, les sessions en mémoire ont disparu
+et il faut se reconnecter.
+
+\Bilan{Pourquoi séparer la consultation et l’export~?}
+{La vue actualisée toutes les 1,5~seconde limite sa liste aux 200~derniers
+événements. La méthode \Mot{historique} transfère tous les événements
+autorisés uniquement à la demande d’un export.}
+
+% -------- 10  Concurrence | Threads --------------------------------------------
+\Fiche{threads}{Concurrence}{Répartir le travail entre threads}
+{La simulation, les échanges réseau et le dessin Swing ont des rythmes
+différents. Les séparer évite de figer l’interface pendant la lecture d’une socket.}
+
+\begin{Tableau}
+\begin{tabularx}{\linewidth}{L{65pt}M{144pt}Y}
+\rowcolor{Nuit}\Entete{Composant} & \Entete{Tâche ou mécanisme} & \Entete{Responsabilité}\\
+\rowcolor{Brume}Agent & Planificateur de simulation & Choisir un mouvement toutes les 3,5~s.\\
+Agent & Planificateur UDP & Envoyer le plan chaque seconde.\\
+\rowcolor{Brume}Agent & Thread TCP & Lire la file et échanger avec le serveur.\\
+Serveur & Deux threads d’écoute & Recevoir les états UDP et accepter les connexions TCP.\\
+\rowcolor{Brume}Serveur & Pool fixe de huit threads & Traiter les connexions TCP en parallèle.\\
+Serveur & Surveillance périodique & Contrôler l’inactivité toutes les 500~ms par défaut.\\
+\rowcolor{Brume}Serveur & Threads du service RMI & Exécuter les requêtes des clients.\\
+Client & Exécuteur à un thread & Ordonner les appels distants et l’écriture CSV.\\
+\rowcolor{Brume}Client & Thread Swing (EDT) & Gérer les clics et actualiser l’affichage.\\
+\end{tabularx}
+\end{Tableau}
+
+\Titre{Entre la simulation et le réseau}
+Une \Mot{ArrayBlockingQueue} de capacité~1 relie le producteur au consommateur.
+L’appel \Mot{take} attend une proposition. Si la file est pleine, \Mot{offer}
+écarte le nouveau tirage. Aucun véhicule n’a encore changé d’état dans
+le modèle central à cette étape.
+
+\Titre{Sections critiques}
+\Mot{Capteurs} protège la lecture et la mise à jour conjointes du plan et de
+sa version. \Mot{GestionParkings} verrouille les opérations de gestion sur sa
+propre instance. La lecture des sockets TCP se fait en dehors de ce moniteur,
+avec un délai de lecture de 2,5~secondes.
+
+% -------- 11  UML | Séquence de réservation ------------------------------------
+\Fiche{conflit}{UML / Séquence}{Deux demandes pour une place}
+{Sara et Amine consultent le même plan puis tentent une réservation. Le
+diagramme illustre un ordre possible d’acquisition du verrou.}
+
+\begin{Schema}{247}
+  \Participant{54}{Sara}
+  \Participant{178}{GestionParkings}
+  \Participant{302}{Amine}
+  \Participant{426}{Journal}
+  \Appel{54}{178}{191}{Réserver P01 / 4}
+  \Appel{302}{178}{156}{Réserver P01 / 4}
+  \Appel{178}{426}{121}{Journaliser RESERVATION}
+  \Retour{426}{178}{86}{Écriture terminée}
+  \Retour{178}{54}{51}{Succès, état R}
+  \Retour{178}{302}{16}{Refus, place prise}
+\end{Schema}
+
+\Titre{La décision est atomique}
+Le mot-clé \Mot{synchronized} protège la méthode \Mot{agir}. Le premier appel
+vérifie le code~L, écrit l’événement et applique le passage à~R avant de quitter
+la méthode. Le second appel lit alors le nouvel état et renvoie un refus.
+L’ordre d’exécution détermine qui obtient la place.
+
+\Titre{Vérifier aussi les commandes tardives}
+Annuler, confirmer et libérer exigent une référence encore ouverte liée au site
+et à la place. Une ancienne commande ne peut donc pas clôturer la réservation
+suivante. Le serveur refuse également une annulation après confirmation de
+l’entrée.
+
+\Bilan{Test de concurrence}
+{Une \Mot{CyclicBarrier} libère 32~threads qui demandent la place~1 du même site.
+Le test exige un seul succès et 31~refus pour indisponibilité. Tout autre motif
+de refus fait échouer la vérification.}
+
+% -------- 12  UML | Séquence de détection et de reprise -------------------------
+\Fiche{panne}{UML / Séquence}{Perte et retour d’un agent}
+{La surveillance suit le dernier message accepté, UDP ou TCP. La pause de
+démonstration suspend les deux canaux du site P03 pendant 18~secondes.}
+
+\begin{Schema}{247}
+  \Participant{54}{Agent P03}
+  \Participant{178}{Serveur}
+  \Participant{302}{Surveillance}
+  \Participant{426}{Client}
+  \Appel{54}{178}{193}{UDP n\textsuperscript{o} 20}
+  \Appel{302}{178}{164}{Silence depuis 7~s}
+  \Appel{426}{178}{135}{consulter(jeton)}
+  \Retour{178}{426}{106}{P03 hors ligne}
+  \Appel{54}{178}{77}{UDP n\textsuperscript{o} 21}
+  \Appel{426}{178}{48}{consulter(jeton)}
+  \Retour{178}{426}{19}{P03 en ligne}
+\end{Schema}
+
+\Titre{Détection et effets}
+Le serveur conserve le plan. Le client indique que le site est inactif,
+l’exclut des statistiques globales et masque ses places. Le serveur refuse les
+nouvelles réservations, les entrées et les libérations. Le titulaire peut
+encore annuler une réservation active dans \textbf{Réservations}.
+
+\Titre{Reprise du service}
+Un relevé plus récent remet le parking en ligne. Une seconde instance ne peut
+remplacer une première instance encore active. Un agent relancé demande
+le plan central par TCP pour récupérer ses réservations et le dernier état connu.
+
+\Bilan{Chronologie attendue}
+{Avec la configuration fournie, la pause commence à 20~s. Le site passe hors
+ligne vers 27~s, puis revient vers 38~s. Les périodes d’envoi et d’actualisation
+de l’interface peuvent décaler ces observations.}
+
+
+% -------- 13  Historique et persistance ----------------------------------------
+\Fiche{journal}{Données}{Journal des opérations et reprise}
+{Le serveur ajoute les changements à \Mot{donnees/journal.tsv}. Le journal
+conserve l’ordre des écritures et permet de reconstruire le modèle au prochain
+lancement.}
+
+\Titre{Écrire avant de modifier le plan}
+La méthode \Mot{noter} crée un \Mot{Evenement} avec l’heure UTC du serveur.
+\Mot{Journal.ajouter} enregistre sept champs séparés par des tabulations.
+Après l’écriture, \Mot{appliquer} actualise le modèle en mémoire. Le moniteur
+impose le même ordre aux opérations RMI et TCP.
+
+\begin{Tableau}
+\begin{tabularx}{\linewidth}{L{166pt}Y}
+\rowcolor{Nuit}\Entete{Type} & \Entete{Effet lors de la relecture}\\
+\rowcolor{Brume}INITIALISATION & Reconstitue le plan de départ et vérifie la capacité.\\
+ENTREE / SORTIE & Place le code X ou L à la position indiquée.\\
+\rowcolor{Brume}RESERVATION & Crée la référence, conserve le titulaire et inscrit R.\\
+ARRIVEE & Passe à EN\_COURS et inscrit C.\\
+\rowcolor{Brume}ANNULATION / LIBERATION & Clôture le dossier et rend la place libre.\\
+SEUIL & Restaure le dernier pourcentage configuré.\\
+\rowcolor{Brume}ALERTE / INACTIF & Conserve la trace sans réactiver l’agent.\\
+\end{tabularx}
+\end{Tableau}
+
+\Titre{Au redémarrage}
+Les sessions et l’état en ligne sont temporaires. Chaque utilisateur doit se
+reconnecter et chaque agent doit signaler sa présence. Pour modifier la
+capacité ou supprimer un site déjà enregistré, arrêter le serveur et déplacer
+le journal vers un dossier de sauvegarde avant de changer la configuration.
+
+\Bilan{Limite de la persistance}
+{Le serveur charge tout le journal en mémoire. Une ligne incomplète peut
+empêcher le redémarrage. Le système ne gère ni rotation automatique, ni
+transaction de base de données. Un seul serveur doit écrire dans ce fichier.}
+
+% -------- 14  Modèle, vue et contrôleur ----------------------------------------
+\Fiche{mvc}{Interface / MVC}{Séparer l’affichage du réseau}
+{Le client est une application de bureau Swing. Son contrôleur relie
+les composants graphiques au service Java RMI.}
+
+\begin{Schema}{124}
+  \Boite{2}{34}{123}{60}{Nuit}{white}{Client}{Contrôleur}
+  \Boite{179}{34}{123}{60}{Brume}{Bleu}{Vue}{Swing et actions}
+  \Boite{356}{34}{122}{60}{Ecume}{Vert}{Modele}{Filtre et sélection}
+  \Vers{125}{77}{1}{0}{54}{Bleu}
+  \Vers{179}{51}{-1}{0}{54}{Vert}
+  \Vers{302}{77}{1}{0}{54}{Bleu}
+  \Vers{356}{51}{-1}{0}{54}{Vert}
+  \Etiquette{151}{109}{Bleu}{Tableau reçu}
+  \Etiquette{151}{18}{Vert}{Commandes}
+  \Etiquette{330}{109}{Bleu}{Sélection}
+  \Etiquette{330}{18}{Vert}{Plan filtré}
+\end{Schema}
+
+\Titre{Modèle de présentation}
+\Mot{Modele} conserve le dernier \Mot{Tableau} reçu, la session et la sélection.
+Le filtrage neutralise les accents et la casse avant de vérifier la disponibilité.
+La recherche concerne la liste des sites. Les indicateurs globaux continuent
+de décrire tous les sites en service.
+
+\Titre{Vue et commandes}
+\Mot{Connexion} collecte les identifiants. \Mot{Vue} gère la navigation
+entre le tableau de bord, la liste des sites, le plan et les écrans de suivi.
+\Mot{ActionsPlace} propose les actions adaptées à la sélection. Le serveur
+contrôle les autorisations pour chaque commande.
+
+\Titre{Actualisation sans attente graphique}
+Un \Mot{Timer} Swing déclenche les consultations périodiques. Le contrôleur
+évite de lancer deux consultations simultanées. Le thread réseau récupère les
+données, puis \Mot{SwingUtilities.invokeLater} les transmet à la vue. Le
+contrôleur écarte une réponse si la session a changé entre-temps.
+
+\Bilan{Exemple de panne}
+{Si la consultation distante échoue, les chiffres restent visibles avec une
+mention de données figées. En cas d’écriture sans confirmation, vérifier
+l’historique avant de renouveler l’action.}
+
+% -------- 15  Interface | Plan des places --------------------------------------
+\Fiche{plan}{Interface / Plan}{Du tableau de bord au plan}
+{Dans ParkSmart, une carte du tableau de bord ouvre le plan du site.
+L’écran ci-dessous montre la place A-04 du parking P-01 avec les données de test.}
+
+\VueSwing{0}
+\Legende{Figure 1 \quad Plan de Casa Voyageurs et commande de réservation de la place A-04.}
+
+\Titre{Trois sites, deux lectures}
+La page \textbf{Statistiques} recense 76~places en service, dont 37~libres, 38~occupées
+et une réservée. Sur P-02, 17~véhicules sur 20~places donnent un taux de
+85\,\%. Le tableau de bord signale le dépassement du seuil de 80\,\%.
+
+\Titre{Réserver depuis le plan}
+Dans \textbf{Parkings}, filtrer les sites puis choisir \textbf{Voir détail}.
+Sélectionner une case verte et cliquer sur \textbf{Réserver}. Le contour
+bleu marque la sélection. Une fois la réservation validée, la case devient
+bleue. Une case rouge indique la présence d’un véhicule.
+
+% -------- 16  Interface | Réservations et historique ----------------------------
+\Fiche{suivi}{Interface / Suivi}{Retrouver une opération}
+{Le titulaire retrouve ses réservations et l’administrateur dispose de la
+liste complète. Les deux extraits proviennent du rendu hors écran de
+\Mot{TestVue}.}
+
+% La commande trim de graphicx recadre les originaux de 1058 x 753 pixels.
+% Ordre des marges en points PDF : gauche, bas, droite, haut.
+\VueSwing[trim=198bp 549bp 8bp 54bp,clip]{1}
+\Legende{Figure 2 \quad La référence 1 associe la place A-10 du site P-01 au compte de Sara.}
+
+\Titre{Réservations}
+Sélectionner une ligne active pour annuler ou confirmer l’entrée. Après
+l’arrivée, \textbf{Libérer} termine le stationnement. Les lignes clôturées
+conservent leur référence et leur statut sans proposer de nouvelle action.
+
+\vspace{15pt}
+\VueSwing[trim=198bp 459bp 8bp 54bp,clip]{2}
+\Legende{Figure 3 \quad L’historique regroupe les opérations et les alertes des sites.}
+
+\Titre{Historique et export}
+Les événements récents apparaissent en tête. Le bouton \textbf{Tout exporter
+en CSV} interroge le serveur pour obtenir toutes les lignes autorisées, puis
+propose un fichier local. Les champs sont entre guillemets, séparés par des
+points-virgules et encodés en UTF-8.
+
+\Bilan{Repères temporels}
+{L’écran convertit les instants dans le fuseau horaire du client. L’export
+conserve les dates UTC. Une référence relie la réservation, l’arrivée et
+la libération, même si un administrateur intervient pour le titulaire.}
+
+
+% -------- 17  Validation -------------------------------------------------------
+\Fiche{tests}{Validation}{Ce que mesurent les tests}
+{Deux commandes séparent les vérifications reproductibles hors réseau du
+scénario d’intégration qui utilise les sockets locales.}
+
+\Extrait{./parking.sh test\\./parking.sh test-reseau}
+
+\Titre{Résultats observés hors réseau}
+Les 30~contrôles de \Mot{Tests} ont réussi sous OpenJDK~21 avec une cible
+Java~17. Le scénario utilise directement l’implémentation du service, une horloge
+contrôlée et un journal temporaire.
+
+\begin{Tableau}
+\begin{tabularx}{\linewidth}{L{143pt}Y}
+\rowcolor{Nuit}\Entete{Vérification} & \Entete{Résultat observé}\\
+\rowcolor{Brume}32 demandes simultanées & 1 réservation acceptée et 31 refus pour indisponibilité.\\
+Conflit avec un capteur & La proposition obsolète reçoit le plan avec la place réservée.\\
+\rowcolor{Brume}Alertes et activité & Seuil, saturation, réouverture, interruption et retour détectés.\\
+Droits et cycle de vie & Refus d’un tiers et d’une référence déjà clôturée.\\
+\rowcolor{Brume}Relecture et CSV & Réservation et seuil restaurés, nombre de lignes CSV vérifié.\\
+Interface & Navigation, filtres, réservation et défilement vérifiés hors écran.\\
+\end{tabularx}
+\end{Tableau}
+
+\Titre{Intégration à vérifier sur un poste local}
+\Mot{TestReseau} démarre un serveur temporaire, deux agents et un client
+RMI sans fenêtre. Il doit constater les états UDP, une anomalie TCP, une seule
+réservation sur douze tentatives, puis la disparition et le retour du second
+site sans perte de la réservation.
+
+\Bilan{État de la validation}
+{L’environnement de test a refusé la création de la première socket UDP
+avec le message «~Operation not permitted~». Les échanges réseau réels et
+les fenêtres interactives restent à vérifier sur un poste compatible.}
+
+% -------- 18  Exploitation et limites ------------------------------------------
+\Fiche{demo}{Exploitation}{Préparer la démonstration}
+{Un JDK~17 ou plus récent, un bureau graphique et les ports locaux
+disponibles suffisent. Le guide \Mot{README.md} donne les commandes
+de lancement de chaque composant.}
+
+\Extrait{cd ProjetParkings\\./parking.sh demo pause}
+
+\Titre{Paramètres de départ}
+Le fichier \Mot{config/parking.properties} contient l’adresse du serveur,
+les ports, les périodes, le délai et les sites. Au premier lancement, chaque
+agent répartit l’occupation initiale au hasard. Un journal existant permet
+ensuite de retrouver le dernier état validé.
+
+\Titre{Ordre conseillé}
+Lancer la démonstration, se connecter et surveiller P03. Après le retour
+de l’agent, filtrer P01 et réserver une place. Confirmer l’entrée, libérer la
+place et retrouver sa référence dans le journal. Modifier le seuil et terminer
+par un export CSV.
+
+\Titre{Cadre d’utilisation}
+Le fichier \Mot{config/comptes.properties} contient les mots de passe de
+démonstration en clair. Les échanges ne sont pas chiffrés. L’UUID distingue
+les instances des agents sans prouver leur identité. L’application est
+destinée à un environnement pédagogique isolé.
+
+\Titre{Évolutions possibles}
+Le moniteur global simplifie la démonstration, mais sérialise les opérations
+de sites différents, y compris les écritures sur disque. À plus grande
+échelle, des transactions par place, un historique paginé et une gestion
+sécurisée des comptes permettraient de réduire ces limites.
+
+\Bilan{Supports associés}
+{Le fichier \Mot{Scenarios.md} détaille les manipulations et les résultats
+attendus. La présentation \Mot{Presentation.pdf} et le déroulé de
+\Mot{Soutenance.md} couvrent une démonstration de douze minutes.}
+\label{finrapport}
+\end{document}

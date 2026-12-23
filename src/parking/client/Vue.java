@@ -3,18 +3,17 @@ package parking.client;
 import parking.commun.Donnees.*;
 import parking.commun.Donnees.Action;
 import javax.swing.*;
-import javax.swing.event.*;
-import javax.swing.table.*;
 import java.awt.*;
-import java.time.*;
-import java.time.format.DateTimeFormatter;
-import java.util.ArrayList;
+import java.time.Instant;
+import java.util.EnumMap;
 import java.util.List;
-import static parking.client.Style.*;
-import static parking.commun.Donnees.Statut.*;
+import java.util.Locale;
 import static java.awt.BorderLayout.*;
+import static parking.client.Style.*;
+import static parking.client.Modele.*;
+import static parking.client.Vue.Page.*;
 
-/** Vue Swing. Toutes les méthodes de cette classe sont appelées sur le thread graphique. */
+/** Navigation du client. Tout le rendu s'exécute sur le thread graphique Swing. */
 @SuppressWarnings("serial")
 final class Vue extends JPanel {
     interface Commandes {
@@ -24,415 +23,228 @@ final class Vue extends JPanel {
         void quitter();
     }
 
-    private static final DateTimeFormatter HEURE = DateTimeFormatter.ofPattern("HH:mm:ss")
-            .withZone(ZoneId.systemDefault());
-    private static final DateTimeFormatter DATE = DateTimeFormatter.ofPattern("dd/MM/yyyy  HH:mm:ss")
-            .withZone(ZoneId.systemDefault());
+    enum Page {
+        ACCUEIL("Tableau de bord", Icone.TABLEAU), PARKINGS("Parkings", Icone.PARKING),
+        RESERVATIONS("Réservations", Icone.CALENDRIER), HISTORIQUE("Historique", Icone.HISTORIQUE),
+        STATISTIQUES("Statistiques", Icone.STATS), ADMINISTRATION("Administration", Icone.ADMIN),
+        DETAIL("Détail du parking", null);
+
+        final String titre;
+        final Icone icone;
+        Page(String titre, Icone icone) { this.titre = titre; this.icone = icone; }
+    }
+
     private final Modele modele;
     private final Commandes commandes;
-    private final JLabel connexion = texte("Connexion…", 13, GRIS, true);
-    private final JLabel alerte = texte(" ", 13, OR, true);
-    private final JLabel[] chiffres = new JLabel[4];
-    private final String[] pages = {"Parkings", "Réservations", "Historique"};
-    private final JButton[] onglets = new JButton[pages.length];
     private final CardLayout cartes = new CardLayout();
     private final JPanel contenu = panneau(cartes, null);
-    private final JButton seuil = bouton("Seuil", BLANC, BLEU);
-    private final JTextField recherche = new JTextField();
-    private final JComboBox<String> filtre = new JComboBox<>(new String[]{
-            "Tous les états", "Disponibles", "Complets", "Hors ligne"});
-    private final JList<Parking> liste = new JList<>();
-    private final JPanel plan = panneau(new BorderLayout(0, 12), BLANC);
-    private final JPanel actions = panneau(new BorderLayout(), BLANC);
-    private final JTable historique = table("Date", "Site", "Événement", "Place", "Compte", "Réf.", "Détail");
-    private final JTable reservations = table("Réf.", "Site", "Place", "Titulaire", "Création", "État");
-    private final JPanel commandesReservation = panneau(new BorderLayout(), BLANC);
-    private boolean actualisation;
+    private final EnumMap<Page, Bouton> onglets = new EnumMap<>(Page.class);
+    private final JLabel titre = texte("", 16, ENCRE, true);
+    private final JLabel etat = pastille("Connexion…", PISTE, GRIS);
+    private final JLabel date = etiquette("");
+    private final JLabel panne = texte("Serveur inaccessible. Données figées, reconnexion en cours…", 12, CARMIN, true);
+    private final JComboBox<String> selecteur = choix(210);
+    private final JPanel outils = panneau(new GridBagLayout(), null);
+    private final JPanel supervision = ligne(12, etat, date);
+    private final Bouton retour = bouton("Retour");
+    private final JPanel navigation = panneau(new BorderLayout(10, 0), null);
+    private final JPanel choixSite = ligne(9, etiquette("Parc sélectionné :"), selecteur);
+    private final TableauDeBord accueil;
+    private final ListeParkings parkings;
+    private final PlanParking plan;
+    private final Suivi suivi;
+    private Page pageActive = ACCUEIL, origine = PARKINGS;
+    private boolean miseAJour;
+    private List<String> nomsSites = List.of();
 
     Vue(Modele modele, Commandes commandes) {
         super(new BorderLayout());
         this.modele = modele;
         this.commandes = commandes;
         setBackground(FOND);
-        add(entete(), NORTH);
-        JPanel centre = panneau(new BorderLayout(0, 14), null);
-        centre.setBorder(marge(20, 26));
-        centre.add(indicateurs(), NORTH);
-        contenu.add(parkings(), pages[0]);
-        contenu.add(ongletReservations(), pages[1]);
-        contenu.add(ongletHistorique(), pages[2]);
-        centre.add(contenu);
-        add(centre);
-        afficherPage(0);
+        add(barreLaterale(), WEST);
+        JPanel droite = panneau(new BorderLayout(), null);
+        panne.setOpaque(true);
+        panne.setBackground(ROSE);
+        panne.setBorder(marge(9, 18));
+        panne.setVisible(false);
+        JPanel haut = panneau(new BorderLayout(), null);
+        haut.add(barreSuperieure());
+        haut.add(panne, SOUTH);
+        droite.add(haut, NORTH);
+        accueil = new TableauDeBord(this::ouvrir);
+        parkings = new ListeParkings(modele, this::ouvrir);
+        plan = new PlanParking(modele, commandes);
+        suivi = new Suivi(modele, commandes);
+        contenu.add(page(accueil), ACCUEIL.name());
+        contenu.add(page(parkings), PARKINGS.name());
+        contenu.add(plan, DETAIL.name());
+        contenu.add(suivi.reservations(), RESERVATIONS.name());
+        contenu.add(suivi.historique(), HISTORIQUE.name());
+        contenu.add(suivi.statistiques(), STATISTIQUES.name());
+        if (modele.session.admin()) contenu.add(suivi.administration(), ADMINISTRATION.name());
+        droite.add(contenu);
+        add(droite);
+        afficherPage(ACCUEIL);
     }
 
-    private JPanel entete() {
-        JPanel barre = panneau(new BorderLayout(), NUIT);
-        barre.setBorder(marge(14, 22));
-        JPanel gauche = ligne(10, logo(), texte("Parc", 21, BLANC, true), Box.createHorizontalStrut(18));
-        for (int i = 0; i < pages.length; i++) {
-            int index = i;
-            onglets[i] = bouton(pages[i], NUIT, BLANC);
-            onglets[i].addActionListener(e -> afficherPage(index));
-            gauche.add(onglets[i]);
+    private JPanel barreLaterale() {
+        JPanel barre = panneau(new BorderLayout(), BLANC);
+        barre.setBorder(separateur(0, 0, 1));
+        barre.setPreferredSize(new Dimension(190, 100));
+        JPanel liens = panneau(null, null);
+        liens.setLayout(new BoxLayout(liens, BoxLayout.Y_AXIS));
+        liens.setBorder(marge(0, 12));
+        JPanel marque = panneau(new BorderLayout(), null);
+        marque.setBorder(marge(13, 5));
+        marque.add(marque(), WEST);
+        liens.add(marque);
+        liens.add(Box.createVerticalStrut(4));
+        for (Page page : Page.values()) {
+            if (page == DETAIL) continue;
+            if (page == ADMINISTRATION) {
+                if (!modele.session.admin()) continue;
+                JPanel trait = panneau(new BorderLayout(), LIGNE);
+                trait.setPreferredSize(new Dimension(160, 1));
+                trait.setMaximumSize(new Dimension(Integer.MAX_VALUE, 1));
+                liens.add(Box.createVerticalStrut(7));
+                liens.add(trait);
+                liens.add(Box.createVerticalStrut(8));
+            }
+            Bouton lien = new Bouton(page.titre, BLANC, GRIS, null);
+            lien.setFont(police(12, true));
+            lien.setIcon(page.icone);
+            lien.setIconTextGap(10);
+            lien.setHorizontalAlignment(SwingConstants.LEFT);
+            lien.setMaximumSize(new Dimension(Integer.MAX_VALUE, 31));
+            lien.setPreferredSize(new Dimension(165, 31));
+            lien.addActionListener(e -> afficherPage(page));
+            onglets.put(page, lien);
+            liens.add(lien);
+            liens.add(Box.createVerticalStrut(2));
         }
-        barre.add(gauche, WEST);
-        JButton quitter = bouton("Déconnexion", new Color(0x294163), BLANC);
-        quitter.addActionListener(e -> commandes.quitter());
+        for (Component c : liens.getComponents())
+            ((JComponent) c).setAlignmentX(Component.LEFT_ALIGNMENT);
+        barre.add(liens, NORTH);
+
         Session s = modele.session;
-        barre.add(ligne(12, texte(s.nom() + (s.admin() ? "  /  Admin" : "  /  Utilisateur"),
-                13, BLANC, true), quitter), EAST);
+        String[] parties = s.nom().split("[._ -]+");
+        String initiales = parties.length > 1 && !parties[0].isEmpty()
+                ? "" + parties[0].charAt(0) + parties[parties.length - 1].charAt(0)
+                : s.nom().substring(0, Math.min(2, s.nom().length()));
+        JLabel avatar = pastille(initiales.toUpperCase(Locale.ROOT), BLEU_CLAIR, BLEU_FONCE);
+        avatar.setIcon(null);
+        avatar.setBorder(null);
+        avatar.setPreferredSize(new Dimension(26, 26));
+        JPanel profil = panneau(new BorderLayout(9, 0), null);
+        profil.add(avatar, WEST);
+        JLabel nom = texte(s.nom(), 12, ENCRE, true);
+        nom.setToolTipText(s.nom());
+        profil.add(pile(0, nom, etiquette(s.admin() ? "Administrateur" : "Utilisateur")));
+        profil.setBorder(marge(0, 5));
+        Bouton quitter = bouton("Déconnexion");
+        quitter.setForeground(GRIS);
+        quitter.setIcon(Icone.QUITTER);
+        quitter.setIconTextGap(7);
+        quitter.setHorizontalAlignment(SwingConstants.LEFT);
+        quitter.addActionListener(e -> commandes.quitter());
+        JPanel bas = panneau(new BorderLayout(0, 11), null);
+        bas.setBorder(new javax.swing.border.CompoundBorder(separateur(1, 0, 0), marge(12, 12)));
+        bas.add(profil);
+        bas.add(quitter, SOUTH);
+        barre.add(bas, SOUTH);
         return barre;
     }
 
-    void afficherPage(int index) {
-        for (int i = 0; i < pages.length; i++) onglets[i].setBackground(i == index ? BLEU : NUIT);
-        cartes.show(contenu, pages[index]);
-    }
-
-    private JPanel indicateurs() {
-        JPanel haut = panneau(new BorderLayout(0, 12), null);
-        JPanel titre = panneau(new BorderLayout(), null);
-        titre.add(texte("Vue d’ensemble", 25, NUIT, true), WEST);
-        seuil.setEnabled(modele.session.admin());
-        seuil.addActionListener(e -> {
-            JSpinner valeur = new JSpinner(new SpinnerNumberModel(modele.tableau.seuil(), 1, 100, 1));
-            if (JOptionPane.showConfirmDialog(this, valeur, "Seuil d’occupation (%)",
-                    JOptionPane.OK_CANCEL_OPTION) == JOptionPane.OK_OPTION) {
-                try {
-                    valeur.commitEdit();
-                    commandes.seuil((int) valeur.getValue());
-                } catch (java.text.ParseException ex) {
-                    JOptionPane.showMessageDialog(this, "Saisissez un pourcentage de 1 à 100.");
-                }
-            }
+    private JPanel barreSuperieure() {
+        JPanel entete = panneau(new BorderLayout(), BLANC);
+        entete.setBorder(new javax.swing.border.CompoundBorder(separateur(0, 1, 0), marge(0, 18)));
+        entete.setPreferredSize(new Dimension(100, 46));
+        retour.setForeground(GRIS);
+        retour.setIcon(Icone.RETOUR);
+        retour.setBorder(marge(5, 8));
+        retour.addActionListener(e -> afficherPage(origine));
+        navigation.add(retour, WEST);
+        navigation.add(titre);
+        JPanel gauche = panneau(new GridBagLayout(), null);
+        gauche.add(navigation);
+        entete.add(gauche, WEST);
+        outils.add(supervision);
+        outils.add(choixSite);
+        entete.add(outils, EAST);
+        selecteur.getAccessibleContext().setAccessibleName("Parc sélectionné");
+        selecteur.addActionListener(e -> {
+            int index = selecteur.getSelectedIndex();
+            if (!miseAJour && index >= 0 && index < modele.tableau.parkings().size())
+                ouvrir(modele.tableau.parkings().get(index).id());
         });
-        titre.add(ligne(8, connexion, seuil), EAST);
-        haut.add(titre, NORTH);
-        JPanel cartes = panneau(new GridLayout(1, 4, 14, 0), null);
-        String[] noms = {"Places en service", "Disponibles", "Occupées", "Réservées"};
-        Color[] couleurs = {NUIT, VERT, BLEU, OR};
-        for (int i = 0; i < 4; i++) {
-            JPanel carte = panneau(new BorderLayout(), BLANC);
-            carte.setBorder(cadre(14, 16));
-            chiffres[i] = texte("–", 27, couleurs[i], true);
-            carte.add(chiffres[i], WEST);
-            carte.add(texte(noms[i], 13, GRIS, true), EAST);
-            cartes.add(carte);
-        }
-        haut.add(cartes);
-        alerte.setOpaque(true);
-        alerte.setBorder(marge(9, 14));
-        haut.add(alerte, SOUTH);
-        return haut;
+        return entete;
     }
 
-    private JPanel parkings() {
-        JPanel zone = panneau(new BorderLayout(16, 0), null);
-        JPanel gauche = panneau(new BorderLayout(0, 12), null);
-        gauche.setPreferredSize(new Dimension(368, 100));
-        JPanel outils = panneau(new BorderLayout(8, 0), null);
-        recherche.setToolTipText("Identifiant ou localisation");
-        recherche.setBorder(cadre(10, 10));
-        outils.add(recherche);
-        outils.add(filtre, EAST);
-        JPanel rechercheSite = panneau(new BorderLayout(0, 8), null);
-        rechercheSite.add(texte("Rechercher par identifiant ou lieu", 13, GRIS, true), NORTH);
-        rechercheSite.add(outils);
-        gauche.add(rechercheSite, NORTH);
-        liste.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
-        liste.setCellRenderer((l, p, index, selection, focus) -> resume(p, selection));
-        liste.setFixedCellHeight(104);
-        liste.setBackground(FOND);
-        liste.addListSelectionListener(e -> {
-            if (actualisation || e.getValueIsAdjusting()) return;
-            Parking p = liste.getSelectedValue();
-            modele.site = p == null ? null : p.id();
-            modele.place = 0;
-            afficherPlan();
-        });
-        recherche.getDocument().addDocumentListener(new DocumentListener() {
-            public void changedUpdate(DocumentEvent e) { filtrer(); }
-            public void insertUpdate(DocumentEvent e) { filtrer(); }
-            public void removeUpdate(DocumentEvent e) { filtrer(); }
-        });
-        filtre.addActionListener(e -> filtrer());
-        gauche.add(defilement(liste));
-        zone.add(gauche, WEST);
-        plan.setBorder(cadre(18, 20));
-        zone.add(plan);
-        return zone;
-    }
-
-    private JPanel resume(Parking p, boolean selection) {
-        JPanel carte = panneau(new BorderLayout(0, 8), selection ? new Color(0xe8efff) : BLANC);
-        carte.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createMatteBorder(0, 5, 6, 0, selection ? BLEU : FOND), marge(10, 12)));
-        Color etat = !p.actif() ? ROUGE : p.alerte(modele.tableau.seuil()) ? OR : VERT;
-        String statut = !p.actif() ? "Hors ligne" : p.libres() == 0 ? "Complet" : "En ligne";
-        JPanel titre = panneau(new BorderLayout(8, 0), null);
-        titre.add(texte(p.id() + "   " + p.lieu(), 14, NUIT, true));
-        titre.add(texte("● " + statut, 12, etat, true), EAST);
-        carte.add(titre, NORTH);
-        String detail = p.actif() ? p.libres() + " libres sur " + p.total()
-                + "     •     " + pourcent(p) + " occupées" : "Disponibilité inconnue";
-        carte.add(texte(detail, 13, GRIS, false));
-        carte.add(new Barre(p.actif() ? p.taux() : 0, etat), SOUTH);
-        return carte;
-    }
-
-    private static String pourcent(Parking p) { return String.format(java.util.Locale.FRANCE, "%.1f %%", p.taux()); }
-
-    private void filtrer() {
-        List<Parking> visibles = modele.filtrer(recherche.getText(), filtre.getSelectedIndex());
-        int index = 0;
-        for (int i = 0; i < visibles.size(); i++)
-            if (visibles.get(i).id().equals(modele.site)) index = i;
-        String site = visibles.isEmpty() ? null : visibles.get(index).id();
-        if (!java.util.Objects.equals(site, modele.site)) modele.place = 0;
+    void ouvrir(String site) {
+        if (pageActive != DETAIL) origine = pageActive;
         modele.site = site;
-        int debut = liste.getFirstVisibleIndex();
-        actualisation = true;
-        liste.setListData(visibles.toArray(Parking[]::new));
-        if (site != null) liste.setSelectedIndex(index);
-        if (debut >= 0 && debut < visibles.size()) liste.ensureIndexIsVisible(debut);
-        actualisation = false;
-        afficherPlan();
+        modele.place = 0;
+        synchroniserSelecteur();
+        afficherPage(DETAIL);
     }
 
-    private final JPanel grille = panneau(new GridLayout(0, 6, 8, 8), BLANC);
-    private final JScrollPane places = defilement(grille);
-    private String siteAffiche;
-
-    private void afficherPlan() {
-        Parking p = modele.selection();
-        plan.removeAll();
-        if (p == null) {
-            plan.add(texte("Aucun parking ne correspond à la recherche.", 15, GRIS, true));
-        } else {
-            JPanel info = panneau(new BorderLayout(0, 8), null);
-            info.add(texte(p.id() + "   /   " + p.lieu(), 19, NUIT, true), NORTH);
-            String dernier = p.dernierMessage() == null ? "En attente d’un agent" :
-                    "Dernier message à " + HEURE.format(p.dernierMessage());
-            info.add(texte(dernier + "     •     " + (p.actif() ? p.libres() + " places libres"
-                    : "Hors ligne"), 13, GRIS, false));
-            if (p.actif()) info.add(ligne(6, texte("■ Libre", 12, VERT, true),
-                    texte("■ Occupée", 12, GRIS, true), texte("■ Réservée", 12, OR, true),
-                    texte("■ Sélection", 12, BLEU, true)), SOUTH);
-            plan.add(info, NORTH);
-            if (p.actif()) {
-                dessinerPlaces(p);
-                boutons(actions, p, modele.place, modele.reservation());
-                plan.add(places);
-                plan.add(actions, SOUTH);
-            } else {
-                plan.add(texte("Réservations suspendues jusqu’au retour de l’agent.", 14, ROUGE, true));
-            }
+    private void synchroniserSelecteur() {
+        miseAJour = true;
+        List<Parking> parcs = modele.tableau.parkings();
+        List<String> noms = parcs.stream().map(p -> identifiant(p.id()) + " — " + nom(p)).toList();
+        if (!noms.equals(nomsSites)) {
+            nomsSites = noms;
+            selecteur.setModel(new DefaultComboBoxModel<>(noms.toArray(String[]::new)));
         }
-        plan.revalidate();
-        plan.repaint();
+        Parking selection = modele.selection();
+        int index = selection == null ? -1 : parcs.indexOf(selection);
+        if (selecteur.getSelectedIndex() != index) selecteur.setSelectedIndex(index);
+        selecteur.setToolTipText(index < 0 ? null : noms.get(index));
+        miseAJour = false;
     }
 
-    private void dessinerPlaces(Parking p) {
-        if (!p.id().equals(siteAffiche)) {
-            siteAffiche = p.id();
-            grille.removeAll();
-            for (int i = 1; i <= p.total(); i++) {
-                int n = i;
-                JButton b = bouton(String.format(java.util.Locale.ROOT, "%02d", n), MENTHE, VERT);
-                b.setPreferredSize(new Dimension(52, 42));
-                b.addActionListener(e -> {
-                    modele.place = n;
-                    afficherPlan();
-                });
-                grille.add(b);
-            }
-            places.getVerticalScrollBar().setValue(0);
+    void afficherPage(Page page) {
+        if (page == ADMINISTRATION && !modele.session.admin()) return;
+        if (page == DETAIL && modele.selection() == null) page = PARKINGS;
+        pageActive = page;
+        boolean detail = page == DETAIL;
+        titre.setText(page.titre);
+        retour.setVisible(detail);
+        supervision.setVisible(!detail);
+        choixSite.setVisible(detail);
+        for (var entree : onglets.entrySet()) {
+            boolean actif = entree.getKey() == (detail ? PARKINGS : page);
+            entree.getValue().setBackground(actif ? BLEU_CLAIR : BLANC);
+            entree.getValue().setForeground(actif ? BLEU_FONCE : GRIS);
         }
-        for (int i = 0; i < p.total(); i++) {
-            char etat = p.places().charAt(i);
-            JButton b = (JButton) grille.getComponent(i);
-            boolean choix = modele.place == i + 1;
-            b.setBackground(choix ? BLEU : etat == 'L' ? MENTHE : etat == 'R' ? SABLE : LIGNE);
-            b.setForeground(choix ? BLANC : etat == 'L' ? VERT : etat == 'R' ? OR : GRIS);
-            b.setToolTipText("Place " + (i + 1) + " • " + libelle(etat));
-        }
-    }
-
-    private String libelle(char etat) {
-        return switch (etat) {
-            case 'L' -> "Libre";
-            case 'R' -> "Réservée";
-            case 'C' -> "Occupée sur réservation";
-            default -> "Occupée";
-        };
-    }
-
-    private void boutons(JPanel zone, Parking p, int n, Reservation r) {
-        zone.removeAll();
-        zone.setPreferredSize(new Dimension(100, 38));
-        if (p == null || n == 0) {
-            zone.add(texte(zone == actions ? "Sélectionnez une place sur le plan." :
-                    "Sélectionnez une réservation.", 14, GRIS, false));
-        } else {
-            char code = p.places().charAt(n - 1);
-            String etat = zone == actions ? libelle(code) : statut(r);
-            zone.add(texte(p.id() + "  /  " + n + "   •   " + etat, 13, NUIT, true));
-            JPanel droite = ligne(4);
-            if (code == 'L' && r == null && p.actif())
-                ajouter(droite, "Réserver", Action.RESERVER, p.id(), n, 0);
-            if (r != null && r.statut() == ACTIVE) {
-                ajouter(droite, "Annuler", Action.ANNULER, p.id(), n, r.reference());
-                if (p.actif()) ajouter(droite, "Confirmer l’entrée", Action.OCCUPER, p.id(), n, r.reference());
-            }
-            if (p.actif() && (r != null && r.statut() == EN_COURS ||
-                    r == null && code == 'X' && modele.session.admin()))
-                ajouter(droite, "Libérer", Action.LIBERER, p.id(), n, r == null ? 0 : r.reference());
-            zone.add(droite, EAST);
-        }
-        zone.revalidate();
-        zone.repaint();
-    }
-
-    private void ajouter(JPanel zone, String nom, Action action, String site, int n, long ref) {
-        boolean annuler = action == Action.ANNULER;
-        JButton bouton = bouton(nom, annuler ? ROSE : BLEU, annuler ? ROUGE : BLANC);
-        bouton.addActionListener(e -> {
-            bouton.setEnabled(false);
-            commandes.agir(action, site, n, ref);
-        });
-        zone.add(bouton);
-    }
-
-    private static JScrollPane defilement(JComponent composant) {
-        JScrollPane panneau = new JScrollPane(composant);
-        panneau.setBorder(null);
-        panneau.getViewport().setBackground(BLANC);
-        panneau.getVerticalScrollBar().setUnitIncrement(20);
-        return panneau;
-    }
-
-    private static JTable table(String... colonnes) {
-        JTable t = new JTable(new DefaultTableModel(colonnes, 0) {
-            @Override public boolean isCellEditable(int ligne, int colonne) { return false; }
-        });
-        t.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
-        t.setRowHeight(34);
-        t.setFont(police(13, false));
-        t.setForeground(NUIT);
-        t.setGridColor(LIGNE);
-        t.setSelectionBackground(new Color(0xdfe9ff));
-        t.setSelectionForeground(NUIT);
-        t.getTableHeader().setFont(police(13, true));
-        t.getTableHeader().setPreferredSize(new Dimension(100, 36));
-        t.getTableHeader().setReorderingAllowed(false);
-        return t;
-    }
-
-    private JPanel ongletReservations() {
-        JPanel onglet = panneau(new BorderLayout(0, 12), BLANC);
-        onglet.setBorder(cadre(16, 18));
-        onglet.add(texte(modele.session.admin() ? "Toutes les réservations" :
-                "Mes réservations", 18, NUIT, true), NORTH);
-        onglet.add(defilement(reservations));
-        onglet.add(commandesReservation, SOUTH);
-        reservations.getSelectionModel().addListSelectionListener(e -> {
-            if (!actualisation && !e.getValueIsAdjusting()) selectionReservation();
-        });
-        return onglet;
-    }
-
-    private void selectionReservation() {
-        int ligne = reservations.getSelectedRow();
-        if (ligne < 0) {
-            boutons(commandesReservation, null, 0, null);
-            return;
-        }
-        List<Reservation> toutes = modele.tableau.reservations();
-        Reservation r = toutes.get(toutes.size() - ligne - 1);
-        Parking p = modele.tableau.parkings().stream().filter(v -> v.id().equals(r.site())).findFirst().orElseThrow();
-        boutons(commandesReservation, p, r.place(), r);
-    }
-
-    private JPanel ongletHistorique() {
-        JPanel onglet = panneau(new BorderLayout(0, 12), BLANC);
-        onglet.setBorder(cadre(16, 18));
-        JPanel haut = panneau(new BorderLayout(), BLANC);
-        haut.add(texte("200 derniers événements", 18, NUIT, true));
-        JButton exporter = bouton("Tout exporter en CSV", BLEU, BLANC);
-        exporter.addActionListener(e -> commandes.exporter());
-        haut.add(exporter, EAST);
-        onglet.add(haut, NORTH);
-        int[] largeurs = {170, 55, 160, 50, 90, 50, 355};
-        for (int i = 0; i < largeurs.length; i++)
-            historique.getColumnModel().getColumn(i).setPreferredWidth(largeurs[i]);
-        onglet.add(defilement(historique));
-        return onglet;
-    }
-
-    private String statut(Reservation r) {
-        return switch (r.statut()) {
-            case ACTIVE -> "Réservée";
-            case EN_COURS -> "En cours";
-            case ANNULEE -> "Annulée";
-            case TERMINEE -> "Terminée";
-        };
-    }
-
-    private void tables() {
-        actualisation = true;
-        DefaultTableModel h = (DefaultTableModel) historique.getModel();
-        h.setRowCount(0);
-        for (Evenement e : modele.tableau.evenements())
-            h.addRow(new Object[]{DATE.format(e.date()), e.site(), e.type(), e.place() == 0 ? "" : e.place(),
-                    e.nom(), e.reference() == 0 ? "" : e.reference(), e.detail()});
-        int ligne = reservations.getSelectedRow();
-        Object reference = ligne < 0 ? null : reservations.getValueAt(ligne, 0);
-        DefaultTableModel t = (DefaultTableModel) reservations.getModel();
-        t.setRowCount(0);
-        List<Reservation> toutes = modele.tableau.reservations();
-        for (int i = toutes.size() - 1; i >= 0; i--) {
-            Reservation r = toutes.get(i);
-            t.addRow(new Object[]{r.reference(), r.site(), r.place(), r.nom(), DATE.format(r.creation()), statut(r)});
-            if (Long.valueOf(r.reference()).equals(reference))
-                reservations.setRowSelectionInterval(t.getRowCount() - 1, t.getRowCount() - 1);
-        }
-        actualisation = false;
-        selectionReservation();
+        if (detail) plan.afficher();
+        cartes.show(contenu, page.name());
+        revalidate();
+        repaint();
     }
 
     void indisponible() {
-        connexion.setText("Serveur inaccessible");
-        connexion.setForeground(ROUGE);
-        alerte.setText("Données figées • tentative de reconnexion automatique");
-        alerte.setBackground(ROSE);
-        alerte.setForeground(ROUGE);
+        etat.setText("Hors connexion");
+        etat.setBackground(ROSE);
+        etat.setForeground(CARMIN);
+        panne.setVisible(true);
     }
 
     void afficher(Tableau valeur) {
         modele.tableau = valeur;
-        connexion.setText("●  Actualisé à " + HEURE.format(Instant.now()));
-        connexion.setForeground(VERT);
-        seuil.setText("Seuil  " + valeur.seuil() + " %");
-        chiffres[0].setText("" + modele.actifs().mapToInt(Parking::total).sum());
-        chiffres[1].setText("" + modele.actifs().mapToInt(Parking::libres).sum());
-        chiffres[2].setText("" + modele.actifs().mapToInt(Parking::occupees).sum());
-        chiffres[3].setText("" + modele.actifs().mapToInt(Parking::reservees).sum());
-        List<String> messages = new ArrayList<>();
-        for (Parking p : valeur.parkings()) {
-            if (!p.actif()) messages.add(p.id() + " hors ligne");
-            else if (p.libres() == 0) messages.add(p.id() + " complet");
-            else if (p.alerte(valeur.seuil())) messages.add(p.id() + " à " + pourcent(p));
+        etat.setText("Supervision active");
+        etat.setBackground(MENTHE);
+        etat.setForeground(VERT_FONCE);
+        date.setText(DATE.format(Instant.now()));
+        panne.setVisible(false);
+        accueil.afficher(valeur);
+        parkings.afficher();
+        suivi.afficher();
+        synchroniserSelecteur();
+        if (pageActive == DETAIL) {
+            if (modele.selection() == null) afficherPage(PARKINGS);
+            else plan.afficher();
         }
-        valeur.evenements().stream().filter(e -> e.type().equals("ANOMALIE")
-                && e.date().isAfter(Instant.now().minusSeconds(20))).findFirst()
-                .ifPresent(e -> messages.add(e.site() + " · anomalie capteur"));
-        alerte.setText(messages.isEmpty() ? "Tous les sites sont opérationnels" :
-                "Alertes     /     " + String.join("     •     ", messages));
-        alerte.setToolTipText(alerte.getText());
-        alerte.setBackground(messages.isEmpty() ? MENTHE : SABLE);
-        alerte.setForeground(messages.isEmpty() ? VERT : OR);
-        filtrer();
-        tables();
     }
 }

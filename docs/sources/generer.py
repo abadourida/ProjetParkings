@@ -342,24 +342,28 @@ fleche(184,y+30,227,y+30);fleche(227,y+41,184,y+41,G)
 fleche(368,y+30,411,y+30);fleche(411,y+41,368,y+41,G)
 y+=108
 bloc('Modèle de présentation','Modele conserve le dernier Tableau reçu, la session et la sélection. Le filtrage normalise les accents et la casse, puis applique la disponibilité demandée. La recherche concerne la liste des sites. Les indicateurs globaux continuent de décrire tous les sites en service.')
-bloc('Vue et commandes','Connexion collecte les identifiants. Vue présente les sites, le plan et les deux tables. Le choix d’une place détermine les boutons affichés. Les actions passent par Vue.Commandes. Les règles d’autorisation restent contrôlées par le serveur.')
+bloc('Vue et commandes','Connexion collecte les identifiants. Vue gère la navigation entre le tableau de bord, la liste des sites, le plan et les écrans de suivi. ActionsPlace propose les actions adaptées à la sélection. Le serveur contrôle les autorisations pour chaque commande.')
 bloc('Actualisation sans attente graphique','Un Timer Swing demande périodiquement une consultation. Le contrôleur évite de lancer deux consultations simultanées. Le thread réseau récupère les données puis SwingUtilities.invokeLater les transmet à la vue. Le contrôleur écarte une réponse si la session a changé entre-temps.')
 note('Exemple de panne','Si la consultation distante échoue, les chiffres restent visibles avec une mention de données figées. Toute écriture sans confirmation invite à vérifier l’historique avant de renouveler l’action.')
 fin()
-page(15,'Interface  /  Plan','Lire le tableau de bord','Le rendu ci-dessous utilise les composants Swing du projet avec un jeu de données de test. L’administrateur a sélectionné la place 4 du site P01.')
+page(15,'Interface  /  Plan','Du tableau de bord au plan','Dans ParkSmart, une carte du tableau de bord ouvre le plan du site. L’écran ci-dessous montre la place A-04 du parking P-01 avec les données de test.')
 y=image(0,44,y-7,507)+32
-bloc('Trois sites, deux lectures','La somme des compteurs donne 76 places en service, dont 37 disponibles, 38 occupées et une réservée. Sur P02, 17 véhicules sur 20 donnent 85 %. Le bandeau orange signale que le seuil de 80 % est atteint.')
-bloc('Réserver depuis le plan','Sélectionner un site puis une case verte. Le bleu indique la sélection. Le libellé sous le plan donne son état et propose Réserver. La confirmation du serveur fait passer la place en jaune. Une place grise correspond à un véhicule présent.')
+bloc('Trois sites, deux lectures','La page Statistiques recense 76 places en service, dont 37 libres, 38 occupées et une réservée. Sur P-02, 17 véhicules sur 20 places donnent un taux de 85 %. Le tableau de bord signale le dépassement du seuil de 80 %.')
+bloc('Réserver depuis le plan','Dans Parkings, filtrer les sites et choisir Voir détail. Sélectionner une case verte et cliquer sur Réserver. Le contour bleu marque la sélection. Une fois la réservation validée, la case devient bleue. Une case rouge indique la présence d’un véhicule.')
 fin()
 page(16,'Interface  /  Suivi','Retrouver une opération','Le titulaire retrouve ses réservations et l’administrateur dispose de la liste complète. Les deux extraits proviennent du rendu hors écran de TestVue.')
 def extrait(n,haut,bas):
     global y
-    c.save();c.rectangle(44,y,507,(bas-haut)*507/1150);c.clip()
-    image(n,44,y-haut*507/1150,507);c.restore()
-    y+=(bas-haut)*507/1150+29
-extrait(1,246,438)
+    im=ca.ImageSurface.create_from_png('vue%d.png'%n)
+    gauche=198
+    echelle=507/(im.get_width()-gauche-8)
+    c.save();c.rectangle(44,y,507,(bas-haut)*echelle);c.clip()
+    c.translate(44,y);c.scale(echelle,echelle)
+    c.set_source_surface(im,-gauche,-haut);c.paint();c.restore()
+    y+=(bas-haut)*echelle+29
+extrait(1,54,204)
 bloc('Réservations','Sélectionner une ligne active pour annuler ou confirmer l’entrée. Une fois l’entrée confirmée, Libérer termine le stationnement. Les lignes clôturées conservent leur référence et leur statut, sans proposer de nouvelle action.')
-extrait(2,246,503)
+extrait(2,54,294)
 bloc('Historique et export','La table place les événements récents en tête. Le bouton Tout exporter en CSV interroge le serveur pour obtenir l’ensemble des lignes autorisées, puis propose un fichier local. Les champs sont entre guillemets, séparés par des points-virgules et encodés en UTF-8.')
 note('Repères temporels','L’écran convertit les instants dans le fuseau du client. L’export conserve les dates UTC. Une référence lie la réservation, l’arrivée et la libération, même quand un administrateur intervient pour le titulaire.')
 fin()
@@ -372,7 +376,7 @@ tableau(['Vérification','Résultat observé'],[
 ('Alerte et activité','Seuil, saturation, réouverture, interruption et retour détectés.'),
 ('Droits et cycle de vie','Refus d’un tiers et d’une référence déjà clôturée.'),
 ('Relecture et CSV','Réservation et seuil restaurés, nombre de lignes CSV vérifié.'),
-('Interface','Trois vues hors écran, filtres et clics de réservation vérifiés.')],[160,347])
+('Interface','Navigation, filtres, réservation et défilement vérifiés hors écran.')],[160,347])
 bloc('Intégration à vérifier sur un poste local','TestReseau démarre un serveur temporaire, deux agents et un client RMI sans fenêtre. Il doit constater les états UDP, une anomalie TCP, une seule réservation sur douze tentatives puis la disparition et le retour du second site.')
 note('État de la validation','La création d’une socket UDP a été refusée (« Operation not permitted »). Le réseau et les fenêtres interactives restent à vérifier sur un poste local.')
 fin()
@@ -436,8 +440,8 @@ for i,(titre,items) in enumerate([('Agent',['Simulation périodique','Émission 
         rect(x+19,242+57*j,8,8,G);txt(x+39,253+57*j,v,16,T,True,lim=228)
 pied('Le moniteur de GestionParkings protège les décisions communes aux sockets et à RMI.')
 slide(5,'Une réservation en quatre gestes','Démonstration  /  Swing')
-image(0,45,126,488)
-point(566,157,'1   Chercher','Filtrer par lieu et disponibilité.',343)
+image(0,45,122,463)
+point(566,157,'1   Chercher','Dans Parkings, filtrer puis ouvrir Voir détail.',343)
 point(566,232,'2   Réserver','Choisir une place verte et la réserver.',343)
 point(566,309,'3   Confirmer l’entrée','La réservation devient une occupation.',343)
 point(566,385,'4   Libérer','Retrouver la sortie dans le journal.',343)

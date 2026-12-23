@@ -8,10 +8,10 @@ Prévoir le [support à projeter](Presentation.pdf), deux terminaux dans le doss
 | 0:40–1:30 | 2. Dernière place | Demander ce qui se passe si deux clients et un capteur choisissent la même place. Distinguer la lecture du plan de la décision du serveur. |
 | 1:30–2:45 | 3. Architecture | Suivre les flèches. UDP diffuse les états, TCP fait valider les mouvements et RMI relie le client Swing au service. Montrer les ports dans la configuration. |
 | 2:45–3:45 | 4. Threads | Expliquer la file de propositions de l’agent, le pool TCP et le thread graphique. Montrer la méthode synchronized agir. |
-| 3:45–5:45 | 5. Parcours utilisateur | Lancer `./parking.sh demo`. Se connecter avec `sara` et `demo-sara`. Filtrer P01, réserver et annuler. Recommencer, confirmer l’entrée puis libérer. |
+| 3:45–5:45 | 5. Parcours utilisateur | Lancer `./parking.sh demo`. Se connecter avec `sara` et `demo-sara`. Dans **Parkings**, chercher P-01 puis ouvrir **Voir détail**. Réserver et annuler. Recommencer, confirmer l’entrée puis libérer. |
 | 5:45–7:00 | 6. Concurrence | Dans le deuxième terminal, lancer `./parking.sh test`. Montrer la ligne des 32 tentatives, la barrière et le contrôle de version des capteurs. |
-| 7:00–8:00 | 7. Alertes | Se connecter avec `admin` et `demo-admin`. Abaisser le seuil à 1 %, montrer l’alerte puis revenir à 80 %. Expliquer le cas des trois places réservées. |
-| 8:00–9:30 | 8. Interruption | Fermer la démo et la relancer avec `./parking.sh demo pause`. Pendant le démarrage, expliquer le délai. Observer P03 sortir des totaux puis revenir. |
+| 7:00–8:00 | 7. Alertes | Se connecter avec `admin` et `demo-admin`. Dans **Administration**, appliquer un seuil de 1 %, montrer l’alerte sur le tableau de bord puis revenir à 80 %. Expliquer le cas des trois places réservées. |
+| 8:00–9:30 | 8. Interruption | Fermer la démo et la relancer avec `./parking.sh demo pause`. Pendant le démarrage, expliquer le délai. Dans **Statistiques**, observer P-03 sortir des totaux puis revenir. |
 | 9:30–11:00 | 9. Historique | Retrouver les références créées avant le redémarrage et les événements INACTIF et EN_LIGNE. Exporter le journal CSV et montrer le contenu. |
 | 11:00–12:00 | 10. Bilan | Résumer les garanties vérifiées, les limites du verrou global et le cadre local des comptes de démonstration. |
 

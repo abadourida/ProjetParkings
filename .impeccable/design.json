@@ -1,0 +1,431 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-23T22:35:49Z",
+  "title": "Design System: ParkSmart",
+  "extensions": {
+    "colorMeta": {
+      "bleu": {
+        "role": "primary",
+        "displayName": "Bleu signalétique",
+        "canonical": "#003aaf",
+        "tonalRamp": [
+          "oklch(15% 0.0637 262.3)",
+          "oklch(26% 0.1158 262.3)",
+          "oklch(38% 0.1679 262.3)",
+          "oklch(49% 0.1929 262.3)",
+          "oklch(61% 0.1756 262.3)",
+          "oklch(72% 0.1351 262.3)",
+          "oklch(84% 0.0868 262.3)",
+          "oklch(95% 0.0289 262.3)"
+        ]
+      },
+      "bleu-fonce": {
+        "role": "primary",
+        "displayName": "Bleu foncé",
+        "canonical": "#092765",
+        "tonalRamp": [
+          "oklch(15% 0.0380 262.4)",
+          "oklch(26% 0.0690 262.4)",
+          "oklch(38% 0.1001 262.4)",
+          "oklch(49% 0.1150 262.4)",
+          "oklch(61% 0.1047 262.4)",
+          "oklch(72% 0.0805 262.4)",
+          "oklch(84% 0.0518 262.4)",
+          "oklch(95% 0.0173 262.4)"
+        ]
+      },
+      "bleu-clair": {
+        "role": "primary",
+        "displayName": "Bleu clair",
+        "canonical": "#dbe0ff",
+        "tonalRamp": [
+          "oklch(15% 0.0141 278.3)",
+          "oklch(26% 0.0256 278.3)",
+          "oklch(38% 0.0371 278.3)",
+          "oklch(49% 0.0426 278.3)",
+          "oklch(61% 0.0388 278.3)",
+          "oklch(72% 0.0298 278.3)",
+          "oklch(84% 0.0192 278.3)",
+          "oklch(95% 0.0064 278.3)"
+        ]
+      },
+      "vert": {
+        "role": "secondary",
+        "displayName": "Vert",
+        "canonical": "#1c7f3f",
+        "tonalRamp": [
+          "oklch(15% 0.0436 150.2)",
+          "oklch(26% 0.0792 150.2)",
+          "oklch(38% 0.1148 150.2)",
+          "oklch(49% 0.1320 150.2)",
+          "oklch(61% 0.1201 150.2)",
+          "oklch(72% 0.0924 150.2)",
+          "oklch(84% 0.0594 150.2)",
+          "oklch(95% 0.0198 150.2)"
+        ]
+      },
+      "vert-fonce": {
+        "role": "secondary",
+        "displayName": "Vert foncé",
+        "canonical": "#10572a",
+        "tonalRamp": [
+          "oklch(15% 0.0331 150.6)",
+          "oklch(26% 0.0601 150.6)",
+          "oklch(38% 0.0872 150.6)",
+          "oklch(49% 0.1002 150.6)",
+          "oklch(61% 0.0912 150.6)",
+          "oklch(72% 0.0702 150.6)",
+          "oklch(84% 0.0451 150.6)",
+          "oklch(95% 0.0150 150.6)"
+        ]
+      },
+      "menthe": {
+        "role": "secondary",
+        "displayName": "Menthe",
+        "canonical": "#dbfce6",
+        "tonalRamp": [
+          "oklch(15% 0.0149 156.3)",
+          "oklch(26% 0.0270 156.3)",
+          "oklch(38% 0.0392 156.3)",
+          "oklch(49% 0.0450 156.3)",
+          "oklch(61% 0.0410 156.3)",
+          "oklch(72% 0.0315 156.3)",
+          "oklch(84% 0.0203 156.3)",
+          "oklch(95% 0.0068 156.3)"
+        ]
+      },
+      "orange": {
+        "role": "tertiary",
+        "displayName": "Orange",
+        "canonical": "#c14314",
+        "tonalRamp": [
+          "oklch(15% 0.0562 38.1)",
+          "oklch(26% 0.1021 38.1)",
+          "oklch(38% 0.1481 38.1)",
+          "oklch(49% 0.1702 38.1)",
+          "oklch(61% 0.1549 38.1)",
+          "oklch(72% 0.1191 38.1)",
+          "oklch(84% 0.0766 38.1)",
+          "oklch(95% 0.0255 38.1)"
+        ]
+      },
+      "ocre": {
+        "role": "tertiary",
+        "displayName": "Ocre",
+        "canonical": "#8c310c",
+        "tonalRamp": [
+          "oklch(15% 0.0435 39.3)",
+          "oklch(26% 0.0790 39.3)",
+          "oklch(38% 0.1146 39.3)",
+          "oklch(49% 0.1317 39.3)",
+          "oklch(61% 0.1199 39.3)",
+          "oklch(72% 0.0922 39.3)",
+          "oklch(84% 0.0593 39.3)",
+          "oklch(95% 0.0198 39.3)"
+        ]
+      },
+      "sable": {
+        "role": "tertiary",
+        "displayName": "Sable",
+        "canonical": "#ffecd4",
+        "tonalRamp": [
+          "oklch(15% 0.0125 73.7)",
+          "oklch(26% 0.0227 73.7)",
+          "oklch(38% 0.0329 73.7)",
+          "oklch(49% 0.0378 73.7)",
+          "oklch(61% 0.0344 73.7)",
+          "oklch(72% 0.0264 73.7)",
+          "oklch(84% 0.0170 73.7)",
+          "oklch(95% 0.0057 73.7)"
+        ]
+      },
+      "rouge": {
+        "role": "tertiary",
+        "displayName": "Rouge",
+        "canonical": "#b92020",
+        "tonalRamp": [
+          "oklch(15% 0.0620 27.2)",
+          "oklch(26% 0.1126 27.2)",
+          "oklch(38% 0.1633 27.2)",
+          "oklch(49% 0.1877 27.2)",
+          "oklch(61% 0.1708 27.2)",
+          "oklch(72% 0.1314 27.2)",
+          "oklch(84% 0.0845 27.2)",
+          "oklch(95% 0.0282 27.2)"
+        ]
+      },
+      "carmin": {
+        "role": "tertiary",
+        "displayName": "Carmin",
+        "canonical": "#971111",
+        "tonalRamp": [
+          "oklch(15% 0.0549 27.9)",
+          "oklch(26% 0.0998 27.9)",
+          "oklch(38% 0.1448 27.9)",
+          "oklch(49% 0.1664 27.9)",
+          "oklch(61% 0.1514 27.9)",
+          "oklch(72% 0.1165 27.9)",
+          "oklch(84% 0.0749 27.9)",
+          "oklch(95% 0.0250 27.9)"
+        ]
+      },
+      "rose": {
+        "role": "tertiary",
+        "displayName": "Rose",
+        "canonical": "#ffd9d5",
+        "tonalRamp": [
+          "oklch(15% 0.0142 25.1)",
+          "oklch(26% 0.0258 25.1)",
+          "oklch(38% 0.0374 25.1)",
+          "oklch(49% 0.0429 25.1)",
+          "oklch(61% 0.0391 25.1)",
+          "oklch(72% 0.0301 25.1)",
+          "oklch(84% 0.0193 25.1)",
+          "oklch(95% 0.0064 25.1)"
+        ]
+      },
+      "fond": {
+        "role": "neutral",
+        "displayName": "Gris lavande",
+        "canonical": "#f3f4f8",
+        "tonalRamp": [
+          "oklch(15% 0.0018 275.0)",
+          "oklch(26% 0.0033 275.0)",
+          "oklch(38% 0.0047 275.0)",
+          "oklch(49% 0.0054 275.0)",
+          "oklch(61% 0.0049 275.0)",
+          "oklch(72% 0.0038 275.0)",
+          "oklch(84% 0.0024 275.0)",
+          "oklch(95% 0.0008 275.0)"
+        ]
+      },
+      "blanc": {
+        "role": "neutral",
+        "displayName": "Blanc",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "oklch(15% 0.0000 0.0)",
+          "oklch(26% 0.0000 0.0)",
+          "oklch(38% 0.0000 0.0)",
+          "oklch(49% 0.0000 0.0)",
+          "oklch(61% 0.0000 0.0)",
+          "oklch(72% 0.0000 0.0)",
+          "oklch(84% 0.0000 0.0)",
+          "oklch(95% 0.0000 0.0)"
+        ]
+      },
+      "encre": {
+        "role": "neutral",
+        "displayName": "Encre",
+        "canonical": "#202128",
+        "tonalRamp": [
+          "oklch(15% 0.0044 279.0)",
+          "oklch(26% 0.0080 279.0)",
+          "oklch(38% 0.0116 279.0)",
+          "oklch(49% 0.0133 279.0)",
+          "oklch(61% 0.0121 279.0)",
+          "oklch(72% 0.0093 279.0)",
+          "oklch(84% 0.0060 279.0)",
+          "oklch(95% 0.0020 279.0)"
+        ]
+      },
+      "gris": {
+        "role": "neutral",
+        "displayName": "Gris",
+        "canonical": "#464b62",
+        "tonalRamp": [
+          "oklch(15% 0.0129 275.1)",
+          "oklch(26% 0.0234 275.1)",
+          "oklch(38% 0.0339 275.1)",
+          "oklch(49% 0.0389 275.1)",
+          "oklch(61% 0.0354 275.1)",
+          "oklch(72% 0.0273 275.1)",
+          "oklch(84% 0.0175 275.1)",
+          "oklch(95% 0.0058 275.1)"
+        ]
+      },
+      "ligne": {
+        "role": "neutral",
+        "displayName": "Ligne",
+        "canonical": "#d1d4e8",
+        "tonalRamp": [
+          "oklch(15% 0.0091 279.0)",
+          "oklch(26% 0.0166 279.0)",
+          "oklch(38% 0.0241 279.0)",
+          "oklch(49% 0.0277 279.0)",
+          "oklch(61% 0.0252 279.0)",
+          "oklch(72% 0.0194 279.0)",
+          "oklch(84% 0.0124 279.0)",
+          "oklch(95% 0.0041 279.0)"
+        ]
+      },
+      "piste": {
+        "role": "neutral",
+        "displayName": "Piste",
+        "canonical": "#e7e6f3",
+        "tonalRamp": [
+          "oklch(15% 0.0058 289.6)",
+          "oklch(26% 0.0105 289.6)",
+          "oklch(38% 0.0152 289.6)",
+          "oklch(49% 0.0175 289.6)",
+          "oklch(61% 0.0159 289.6)",
+          "oklch(72% 0.0122 289.6)",
+          "oklch(84% 0.0079 289.6)",
+          "oklch(95% 0.0026 289.6)"
+        ]
+      },
+      "pale": {
+        "role": "neutral",
+        "displayName": "Lavande pâle",
+        "canonical": "#f3f2fe",
+        "tonalRamp": [
+          "oklch(15% 0.0053 289.9)",
+          "oklch(26% 0.0096 289.9)",
+          "oklch(38% 0.0139 289.9)",
+          "oklch(49% 0.0160 289.9)",
+          "oklch(61% 0.0146 289.9)",
+          "oklch(72% 0.0112 289.9)",
+          "oklch(84% 0.0072 289.9)",
+          "oklch(95% 0.0024 289.9)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "bilan": {
+        "displayName": "Bilan",
+        "purpose": "Totaux de la page Statistiques."
+      },
+      "nom-site": {
+        "displayName": "Nom du parking",
+        "purpose": "Titre des fiches du tableau de bord."
+      },
+      "titre": {
+        "displayName": "Titre",
+        "purpose": "Page active et nom du parking sur le plan."
+      },
+      "section": {
+        "displayName": "Section",
+        "purpose": "Titre du plan et de la place sélectionnée."
+      },
+      "navigation": {
+        "displayName": "Navigation",
+        "purpose": "Onglets de la barre latérale."
+      },
+      "saisie": {
+        "displayName": "Saisie",
+        "purpose": "Champs de texte et cellules des tableaux de suivi."
+      },
+      "libelle": {
+        "displayName": "Libellé",
+        "purpose": "Boutons, pastilles et statut des places."
+      },
+      "legende": {
+        "displayName": "Légende",
+        "purpose": "Localisation, horodatage et consignes."
+      },
+      "code": {
+        "displayName": "Identifiant",
+        "purpose": "Numéros des sites et des places."
+      },
+      "colonne": {
+        "displayName": "Colonne",
+        "purpose": "En-têtes en capitales."
+      }
+    },
+    "shadows": [],
+    "motion": [],
+    "breakpoints": []
+  },
+  "components": [
+    {
+      "name": "Action principale",
+      "kind": "button",
+      "refersTo": "bouton-principal",
+      "description": "Valider le seuil d’alerte.",
+      "html": "<button type=\"button\" class=\"ds-action\">Appliquer</button>",
+      "css": ".ds-action{cursor:pointer;font:700 11px Lato,\"Segoe UI\",\"Helvetica Neue\",sans-serif;background:#003aaf;color:#ffffff;padding:6px 10px;border:0;border-radius:6px;outline:1px solid transparent;outline-offset:-1px}.ds-action:hover{background:#00287a}.ds-action:active{background:#00287a}.ds-action:focus-visible{outline:2px solid #fff;outline-offset:-4px}.ds-action:disabled{background:#e7e6f3;cursor:default}"
+    },
+    {
+      "name": "Accès au détail",
+      "kind": "button",
+      "refersTo": "bouton-detail",
+      "description": "Afficher le plan du parking choisi.",
+      "html": "<button type=\"button\" class=\"ds-action\">Voir détail</button>",
+      "css": ".ds-action{cursor:pointer;font:700 11px Lato,\"Segoe UI\",\"Helvetica Neue\",sans-serif;background:#ffffff;color:#003aaf;padding:5px 9px;border:0;border-radius:6px;outline:1px solid #d1d4e8;outline-offset:-1px}.ds-action:hover{background:#f3f2fe}.ds-action:active{background:#dbe0ff}.ds-action:focus-visible{outline-color:#003aaf}.ds-action:disabled{background:#e7e6f3;cursor:default}"
+    },
+    {
+      "name": "Inspection",
+      "kind": "button",
+      "refersTo": "bouton-inspecter",
+      "description": "Ouvrir le site signalé dans le bandeau.",
+      "html": "<button type=\"button\" class=\"ds-action\">Inspecter P-02</button>",
+      "css": ".ds-action{cursor:pointer;font:700 11px Lato,\"Segoe UI\",\"Helvetica Neue\",sans-serif;background:#c14314;color:#ffffff;padding:6px 10px;border:0;border-radius:6px;outline:1px solid transparent;outline-offset:-1px}.ds-action:hover{background:#872e0e}.ds-action:active{background:#872e0e}.ds-action:focus-visible{outline:2px solid #fff;outline-offset:-4px}.ds-action:disabled{background:#e7e6f3;cursor:default}"
+    },
+    {
+      "name": "Annulation",
+      "kind": "button",
+      "refersTo": "bouton-annuler",
+      "description": "Annuler une réservation active.",
+      "html": "<button type=\"button\" class=\"ds-action\">Annuler</button>",
+      "css": ".ds-action{cursor:pointer;font:700 11px Lato,\"Segoe UI\",\"Helvetica Neue\",sans-serif;background:#ffffff;color:#971111;padding:9px 14px;border:0;border-radius:6px;outline:1px solid #b92020;outline-offset:-1px}.ds-action:hover{background:#f3f2fe}.ds-action:active{background:#dbe0ff}.ds-action:focus-visible{outline-color:#003aaf}.ds-action:disabled{background:#e7e6f3;cursor:default}"
+    },
+    {
+      "name": "Champ de connexion",
+      "kind": "input",
+      "refersTo": "champ",
+      "description": "Saisir le nom du compte.",
+      "html": "<label class=\"ds-group\">Identifiant<input class=\"ds-field\" type=\"text\"></label>",
+      "css": ".ds-group{display:grid;gap:5px;font:700 11px Lato,\"Segoe UI\",\"Helvetica Neue\",sans-serif;color:#202128}.ds-field{box-sizing:border-box;width:306px;max-width:100%;height:36px;padding:6px 10px;border:1px solid #d1d4e8;border-radius:5px;font:400 12px Lato,\"Segoe UI\",\"Helvetica Neue\",sans-serif;color:#202128;background:#fff;caret-color:#003aaf}.ds-field:hover{cursor:text}.ds-field:focus-visible,.ds-field:active,.ds-field:focus{outline:none;border-color:#003aaf}.ds-field::selection{background:#dbe0ff;color:#092765}"
+    },
+    {
+      "name": "Page active",
+      "kind": "nav",
+      "refersTo": "onglet-actif",
+      "description": "Repérer la page ouverte dans la barre latérale.",
+      "html": "<button type=\"button\" class=\"ds-nav\" aria-current=\"page\"><svg aria-hidden=\"true\" width=\"14\" height=\"14\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M2 2h4v7H2zM9 2h5v3H9zM2 12h4v2H2zM9 8h5v6H9z\"/></svg>Tableau de bord</button>",
+      "css": ".ds-nav{display:flex;align-items:center;gap:10px;width:165px;height:31px;font:700 12px Lato,\"Segoe UI\",\"Helvetica Neue\",sans-serif;color:#092765;padding:6px 10px;background:#dbe0ff;border:0;border-radius:6px;cursor:pointer}.ds-nav:hover{background:#dbe0ff}.ds-nav:focus-visible{outline:1px solid #003aaf;outline-offset:-1px}.ds-nav:active{background:#999cb2}"
+    },
+    {
+      "name": "Disponibilité",
+      "kind": "chip",
+      "refersTo": "pastille-disponible",
+      "description": "Indiquer qu’un parking est disponible.",
+      "html": "<span class=\"ds-state\"><svg aria-hidden=\"true\" width=\"7\" height=\"7\" viewBox=\"0 0 16 16\" fill=\"currentColor\"><path d=\"M8 1a7 7 0 1 0 0 14A7 7 0 1 0 8 1Z\"/></svg>Disponible</span>",
+      "css": ".ds-state{display:inline-flex;align-items:center;gap:4px;font:700 11px Lato,\"Segoe UI\",\"Helvetica Neue\",sans-serif;color:#10572a;background:#dbfce6;border-radius:100px;padding:3px 8px}"
+    },
+    {
+      "name": "Fiche de parking",
+      "kind": "card",
+      "refersTo": "fiche",
+      "description": "Comparer la disponibilité et le taux d’occupation de chaque site.",
+      "html": "<button class=\"ds-card\" type=\"button\"><span class=\"ds-top\"><span class=\"ds-code\">P-01</span><span class=\"ds-state\"><svg aria-hidden=\"true\" width=\"7\" height=\"7\" viewBox=\"0 0 16 16\" fill=\"currentColor\"><path d=\"M8 1a7 7 0 1 0 0 14A7 7 0 1 0 8 1Z\"/></svg>Disponible</span></span><span class=\"ds-name\">Parking Casa Voyageurs</span><span class=\"ds-location\"><svg aria-hidden=\"true\" width=\"14\" height=\"14\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M8 2a6 6 0 1 0 0 12A6 6 0 0 0 8 2ZM8 4v4l3 2\"/></svg>Dernier relevé à 22:32:26</span><span class=\"ds-counts\"><span>Total<span class=\"ds-value\">24</span></span><span>Occupées<span class=\"ds-value\">12</span></span><span>Disponibles<span class=\"ds-free\">11</span></span></span><span class=\"ds-rate\">Taux d’occupation<strong class=\"ds-percent\">50 %</strong></span><span class=\"ds-track\"><span class=\"ds-fill\"></span></span></button>",
+      "css": ".ds-card{box-sizing:border-box;width:100%;max-width:407px;height:195px;padding:17px 18px;border:0;outline:1px solid #d1d4e8;outline-offset:-1px;border-radius:9px;display:flex;flex-direction:column;background:white;color:#202128;font:400 11px Lato,\"Segoe UI\",\"Helvetica Neue\",sans-serif;text-align:left;cursor:pointer}.ds-card:hover{background:#f3f2fe}.ds-card:active{background:#dbe0ff}.ds-card:focus-visible{outline-color:#003aaf}.ds-top,.ds-rate{display:flex;align-items:center;justify-content:space-between}.ds-code{color:#003aaf;font:11px monospace}.ds-name{font:600 17px Lato,\"Segoe UI\",\"Helvetica Neue\",sans-serif;margin:1px 0}.ds-location{display:flex;align-items:center;gap:4px;color:#464b62}.ds-counts{display:grid;grid-template-columns:repeat(3,1fr);flex:1;gap:5px;padding:7px 10px;margin:13px 0;background:#f3f2fe;color:#464b62;border-radius:6px;font-weight:700}.ds-value,.ds-free{display:block;font:400 16px Lato,\"Segoe UI\",\"Helvetica Neue\",sans-serif;color:#202128}.ds-free{color:#1c7f3f;font-weight:600}.ds-rate{color:#464b62}.ds-percent{color:#202128}.ds-track,.ds-fill{display:block;height:8px;border-radius:4px}.ds-track{margin-top:7px;background:#e7e6f3}.ds-fill{background:#1c7f3f;width:50%}.ds-state{display:inline-flex;align-items:center;gap:4px;font:700 11px Lato,\"Segoe UI\",\"Helvetica Neue\",sans-serif;color:#10572a;background:#dbfce6;border-radius:100px;padding:3px 8px}"
+    },
+    {
+      "name": "Place libre",
+      "kind": "custom",
+      "refersTo": "place-libre",
+      "description": "Sélectionner un emplacement pour consulter les actions possibles.",
+      "html": "<button type=\"button\" class=\"ds-place\" aria-pressed=\"false\"><span class=\"ds-number\">A-03</span><svg aria-hidden=\"true\" width=\"14\" height=\"14\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M8 1a7 7 0 1 0 0 14A7 7 0 0 0 8 1ZM5 8l2 2 4-4\"/></svg><span class=\"ds-status\">Libre</span></button>",
+      "css": ".ds-place{display:grid;grid-template-columns:1fr 14px;align-items:center;row-gap:4px;box-sizing:border-box;width:125px;height:50px;background:#dbfce6;color:#10572a;padding:8px 7px 9px 9px;border:1px solid #40ad69;border-radius:6px;text-align:left;cursor:pointer}.ds-number{font:11px monospace}.ds-status{font:700 11px Lato,\"Segoe UI\",\"Helvetica Neue\",sans-serif}.ds-place:hover{outline:1px solid #40ad69;outline-offset:-2px}.ds-place:focus-visible{border-color:#003aaf;outline:1px solid #003aaf;outline-offset:-2px}.ds-place:active,.ds-place[aria-pressed=true]{border-color:#003aaf;outline:2px solid #003aaf;outline-offset:-3px}"
+    }
+  ],
+  "narrative": {
+    "northStar": "Le plan de stationnement",
+    "overview": "Sur le tableau de bord, la pastille donne l’état du parking et la barre indique son taux d’occupation. Sur le plan, chaque place porte un numéro, un pictogramme et un libellé. On peut ainsi repérer une place libre et vérifier son numéro avant de réserver.\n\nPour modifier les éléments communs, partir de `src/parking/client/Style.java`. Les pictogrammes d’`Icone.java` reprennent la couleur du texte.",
+    "keyCharacteristics": [
+      "Navigation blanche et contenu sur fond gris lavande.",
+      "Chiffres alignés et identifiants à chasse fixe.",
+      "État lisible même sans distinguer les couleurs."
+    ],
+    "rules": [],
+    "dos": [
+      "Do Associer le statut de chaque place à son pictogramme et à son libellé.",
+      "Do Garder le pourcentage visible au-dessus de la barre d’occupation."
+    ],
+    "donts": [
+      "Don't Afficher zéro pour un relevé indisponible. Utiliser un tiret et la mention « Inactif ».",
+      "Don't Déduire le nombre de places libres en soustrayant les places occupées du total. Une place réservée peut encore être vide."
+    ]
+  }
+}
